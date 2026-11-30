@@ -1,21 +1,18 @@
 /**
- * Simulator control bar and keyboard shortcuts.
+ * Playback bar, app bar, results dialog and keyboard shortcuts.
  *
  *   Space  pause / play        H  trigger / clear hazard
  *   + / −  speed up / down     R  replay (same seed)
- *   T      switch theme        Esc back to setup
+ *   V      perspective / top   T  switch theme
+ *   Esc    close results, then back to setup
  */
 import { $ } from '../utils/dom.js';
 
 /**
- * @param actions  { togglePlay, toggleHazard, faster, slower, replay, newRun, setup, exportRun, toggleTheme, isActive }
+ * @param actions  { togglePlay, toggleHazard, faster, slower, replay, newRun, setup,
+ *                   exportRun, toggleTheme, setView, closeResults, resultsOpen, isActive }
  */
 export function initControls(actions) {
-  // Space on a focused control-bar button would also "click" it on keyup; stop that.
-  document.querySelectorAll('#controls button, .complete-actions button').forEach(btn => {
-    btn.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
-  });
-
   $('btn-play').addEventListener('click', actions.togglePlay);
   $('btn-hazard').addEventListener('click', actions.toggleHazard);
   $('btn-faster').addEventListener('click', actions.faster);
@@ -25,13 +22,30 @@ export function initControls(actions) {
   $('btn-again').addEventListener('click', actions.newRun);
   $('btn-setup').addEventListener('click', actions.setup);
   $('btn-export').addEventListener('click', actions.exportRun);
-  $('theme-toggle-hud').addEventListener('click', actions.toggleTheme);
-  $('theme-toggle-setup').addEventListener('click', actions.toggleTheme);
+  $('btn-close-modal').addEventListener('click', actions.closeResults);
+  $('btn-view-3d').addEventListener('click', () => actions.setView('default'));
+  $('btn-view-top').addEventListener('click', () => actions.setView('top'));
+  $('theme-toggle').addEventListener('click', actions.toggleTheme);
+
+  // Sidebar drawer on small screens
+  const app = $('app'), toggle = $('btn-sidebar');
+  toggle.addEventListener('click', () => {
+    const open = app.classList.toggle('sidebar-open');
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+  $('viewport').addEventListener('pointerdown', () => {
+    if (app.classList.contains('sidebar-open')) { app.classList.remove('sidebar-open'); toggle.setAttribute('aria-expanded', 'false'); }
+  });
+
+  // Space on a focused button would also "click" it on keyup; stop that.
+  document.querySelectorAll('.playbar button, .modal button, .appbar button').forEach(btn => {
+    btn.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+  });
 
   window.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = e.target.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
     if (!actions.isActive()) {
       if (e.key === 't' || e.key === 'T') actions.toggleTheme();
@@ -45,7 +59,11 @@ export function initControls(actions) {
       case '-': case '_': actions.slower(); break;
       case 'r': case 'R': actions.replay(); break;
       case 't': case 'T': actions.toggleTheme(); break;
-      case 'Escape': actions.setup(); break;
+      case 'v': case 'V': actions.setView('toggle'); break;
+      case 'Escape':
+        if (actions.resultsOpen()) actions.closeResults();
+        else actions.setup();
+        break;
     }
   });
 }
