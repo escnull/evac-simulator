@@ -1,6 +1,6 @@
 /**
  * App controller: owns the current run, the frame loop and the wiring
- * between the simulation, the 3D view and the HUD.
+ * between the simulation, the 3D view and the interface.
  *
  * The loop advances the simulation in fixed steps (FIXED_DT) using an
  * accumulator, so outcomes don't depend on frame rate, and speed only changes
@@ -15,7 +15,8 @@ import { createViewport } from '../render/viewport.js';
 import { createSceneView } from '../render/sceneView.js';
 import { drawMinimap } from '../render/minimap.js';
 import { setup, getSeed, setSeed } from '../ui/setup.js';
-import { updateHUD, resetHUD, setStructureLabel, showCompletion, hideCompletion, showSetupScreen } from '../ui/hud.js';
+import { updateHUD, resetHUD, setScenarioInfo, showCompletion, hideCompletion, showSetupScreen } from '../ui/hud.js';
+import { display, initDisplayOptions, updateLegendScale } from '../ui/display.js';
 import { log, clearLog } from '../ui/log.js';
 import { currentTheme, onThemeChange, toggleTheme } from '../ui/theme.js';
 import { downloadJSON } from '../utils/download.js';
@@ -33,31 +34,36 @@ const app = {
   accumulator: 0,
   realTime: 0,
   fxTime: 0,
+  fps: 0,
   completionShown: false,
+  viewName: 'default',
 };
 
 /** Start a run from the setup screen. `seed` defaults to the seed field. */
 export function launch(seed = getSeed()) {
   stop();
+  showSetupScreen(false); // the viewport must be visible before it can size itself
   if (!app.viewport) app.viewport = createViewport($('canvas-container'));
+  app.viewport.resize();
   setSeed(seed);
 
   app.sim = createSimulation({ ...setup, seed });
   const theme = currentTheme();
   app.viewport.renderer.setClearColor(theme.clear);
   app.view = createSceneView(app.sim, theme);
+  app.view.setDisplay(display);
 
   app.running = true;
   app.accumulator = 0;
   app.realTime = 0;
   app.fxTime = 0;
+  app.fps = 0;
   app.completionShown = false;
 
-  showSetupScreen(false);
   hideCompletion();
   resetHUD();
   clearLog();
-  setStructureLabel(setup.preset.name, seed);
+  setScenarioInfo(app.sim);
   flushEvents();
 
   app.active = true;
@@ -76,8 +82,10 @@ function tick(now) {
   if (!app.active) return;
   app.frame = requestAnimationFrame(tick);
 
-  const frameTime = Math.min((now - app.lastTime) / 1000, MAX_FRAME_TIME);
+  const raw = (now - app.lastTime) / 1000;
   app.lastTime = now;
+  if (raw > 0) app.fps = app.fps ? app.fps * 0.92 + (1 / raw) * 0.08 : 1 / raw;
+  const frameTime = Math.min(raw, MAX_FRAME_TIME);
   app.realTime += frameTime;
   const sim = app.sim;
 
@@ -95,8 +103,9 @@ function tick(now) {
 
   flushEvents();
   app.view.update(app.realTime, app.fxTime);
+  updateLegendScale(app.view.heatmapMax);
   updateHUD(sim, app);
-  drawMinimap($('minimap'), sim, currentTheme());
+  if (display.minimap) drawMinimap($('minimap'), sim, currentTheme());
   app.viewport.render(app.view.scene);
 
   if (sim.complete && !app.completionShown) {
@@ -114,11 +123,13 @@ function changeSpeed(delta) {
   log(`Speed: ${app.speed}×`, '', app.sim.time);
 }
 
-/** Actions used by the control bar and keyboard shortcuts. */
+/** Actions used by the interface and keyboard shortcuts. */
 export const actions = {
   isActive: () => app.active,
+  resultsOpen: () => $('completion-overlay').classList.contains('visible'),
   togglePlay() { app.running = !app.running; },
   toggleHazard() {
+    if (app.sim.complete) return;
     if (app.sim.hazard.active) clearHazard(app.sim);
     else triggerHazard(app.sim);
     flushEvents();
@@ -133,12 +144,21 @@ export const actions = {
     stop();
     showSetupScreen(true);
   },
+  closeResults: () => hideCompletion(),
+  setView(name) {
+    app.viewName = name === 'toggle' ? (app.viewName === 'top' ? 'default' : 'top') : name;
+    app.viewport?.setView(app.viewName);
+  },
   exportRun() {
     const sim = app.sim;
     downloadJSON(`evac-sim_${sim.config.preset.id}_${sim.config.hazardType}_seed-${sim.config.seed}.json`, summarizeRun(sim));
   },
   toggleTheme,
 };
+
+export function initApp() {
+  initDisplayOptions(opts => app.view?.setDisplay(opts));
+}
 
 onThemeChange(theme => {
   if (app.viewport) app.viewport.renderer.setClearColor(theme.clear);
