@@ -16,6 +16,7 @@ import {
 } from '../core/constants.js';
 import { randomSpawn, resolveCollisions } from './world.js';
 import { routeDirection, routeDistance } from './navGrid.js';
+import { LOCAL_DENSITY_RADIUS, densityFromCount } from './density.js';
 
 /** Agent states, used by the HUD, minimap and renderer. */
 export const AGENT_STATE = { idle: 'idle', moving: 'moving', danger: 'danger', casualty: 'casualty', evacuated: 'evacuated' };
@@ -38,7 +39,8 @@ export function spawnAgents(world, rng, count, panic) {
       casualty: false,
       exitId: null,
       evacuatedAt: null,
-      phase: rng() * Math.PI * 2, // visual bob offset (used by the renderer)
+      density: 0,     // people per m² around this agent (see density.js)
+      phase: rng() * Math.PI * 2, // visual animation offset (used by the renderer)
     });
   }
   return agents;
@@ -85,6 +87,16 @@ export function stepAgents(sim, dt) {
   const smoothing = 1 - Math.pow(1 - 0.18, dt * 60); // same feel as the original per-frame lerp
   const evacuationOrdered = sim.evacuationStartedAt !== null;
 
+  // Local crowd density for every active agent.
+  const r2 = LOCAL_DENSITY_RADIUS * LOCAL_DENSITY_RADIUS;
+  for (const a of agents) {
+    if (a.evacuated || a.casualty) continue;
+    let n = 0;
+    forEachNeighbour(hash, a, o => { const dx = a.x - o.x, dz = a.z - o.z; if (dx*dx + dz*dz < r2) n++; });
+    a.density = densityFromCount(n);
+    if (a.density > sim.stats.peakDensity) sim.stats.peakDensity = a.density;
+  }
+
   for (const a of agents) {
     if (a.evacuated || a.casualty) continue;
 
@@ -99,6 +111,7 @@ export function stepAgents(sim, dt) {
           a.casualty = true;
           a.inDanger = false;
           a.moving = false;
+          a.vx = a.vz = 0;
           sim.stats.casualties++;
           sim.emit(`Casualty reported — ${sim.stats.casualties} total`, 'danger');
           continue;
@@ -118,6 +131,7 @@ export function stepAgents(sim, dt) {
       if (Math.hypot(a.x - ex.x, a.z - ex.z) < EXIT_RADIUS) {
         a.evacuated = true;
         a.moving = false;
+        a.vx = a.vz = 0;
         a.inDanger = false;
         a.exitId = ex.id;
         a.evacuatedAt = sim.time;
