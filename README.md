@@ -40,20 +40,23 @@ EVAC SIM is for exploring how site layout, exit availability and hazard type aff
 - **Light and dark themes.** The theme follows your system setting until you pick one, and your choice is remembered.
 - Keyboard accessible: arrow keys move through layouts and hazards, and Enter or Space selects.
 
-**Simulation view**
-- 3D scene with shadows, fog, rolling terrain, buildings and pulsing exit zones.
-- Orbit camera:
-  - mouse: drag to rotate, scroll to zoom
-  - touch: drag to rotate, pinch to zoom
-- Agents are coloured by state: idle, evacuating, in danger, or casualty.
-- Hazard zone grows over time. Fire and explosion show ember particles; gas shows cloud puffs.
-- HUD:
-  - top bar with elapsed time, agents, evacuated, casualties and at-risk counts, plus a status badge
-  - progress bar and per-state counts
-  - phase indicator, legend and overhead minimap
-  - hazard panel
-  - timestamped event log
-- Controls: Setup, Reset (replays the same seed), Pause/Play, speed from 0.5× to 6×, Trigger/Clear Hazard and a theme toggle.
+**Simulation workspace**
+- Analysis-tool layout:
+  - an app bar with a scenario summary
+  - a sidebar with occupant statistics, the hazard panel, display options, legend and event log
+  - a 3D viewport with a playback bar
+  - a status bar with phase, time, speed, risk, casualties, seed and frame rate
+- **People are drawn as walking human figures.** Each has a head, torso, and arms and legs that swing as they walk. Figures face their direction of travel, and casualties lie down. All figures are GPU-instanced, so 200 people render quickly.
+- **Colour people by** state, local crowd density (people/m²) or walking speed.
+- **Floor overlay** shows live crowd density or accumulated usage (person-seconds) as a smoothed heatmap. The legend shows the scale.
+- Building name labels and numbered exit signs, which can be turned off.
+- Camera:
+  - mouse: drag to orbit, right-drag or Shift-drag to pan, scroll to zoom
+  - touch: drag to orbit, pinch to zoom and pan
+  - perspective and top-view buttons
+- Viewport overlays: a phase indicator, an "Exited n / N" counter and a plan-view minimap.
+- Hazard zone grows over time with an outlined boundary. Fire and explosion show ember particles; gas shows cloud puffs.
+- Playback bar: replay (same seed), pause/play, speed from 0.5× to 6×, trigger/clear hazard, and view buttons.
 - Keyboard shortcuts:
 
   | Key | Action |
@@ -62,11 +65,12 @@ EVAC SIM is for exploring how site layout, exit availability and hazard type aff
   | H | Trigger / clear hazard |
   | + / − | Faster / slower |
   | R | Replay (same seed) |
+  | V | Perspective / top view |
   | T | Switch theme |
-  | Esc | Back to setup |
+  | Esc | Close results, then back to setup |
 
-- Completion screen with evacuated count, casualties, total time and survival rate. It offers three buttons: **Run Again** (new seed), **Replay Same Seed** and **Export Results (JSON)**.
-- Responsive layout for tablets and phones. The reduced-motion system setting is respected.
+- Results dialog with evacuated count, casualties, total time, peak density and survival rate. It offers three buttons: **Run again** (new seed), **Replay seed** and **Export JSON**.
+- Responsive layout: on tablets and phones the sidebar becomes a slide-out panel. Display choices are remembered, and the reduced-motion system setting is respected.
 
 ## Technologies
 
@@ -76,7 +80,7 @@ EVAC SIM is for exploring how site layout, exit availability and hazard type aff
 | Application code | Vanilla JavaScript, as native ES modules (no framework, no bundler) |
 | UI | HTML and CSS with custom-property themes. The minimap and previews use the Canvas 2D API |
 | Tests | Node.js built-in test runner (`node:test`), with no dependencies |
-| Fonts | Google Fonts (Share Tech Mono, Barlow Condensed), with system fallbacks |
+| Fonts | Google Fonts (Inter, JetBrains Mono), with system fallbacks |
 | Hosting | Vercel, as a static site with no build step |
 
 ## Project structure
@@ -87,8 +91,8 @@ evac-simulator/
 ├── src/
 │   ├── styles/
 │   │   ├── base.css             # Reset, dark/light theme variables, shared elements
-│   │   ├── setup.css            # Setup / configuration screen
-│   │   └── hud.css              # In-simulation HUD, controls, overlays, responsive rules
+│   │   ├── setup.css            # App bar and scenario setup screen
+│   │   └── hud.css              # Workspace: sidebar, viewport overlays, playback bar, status bar
 │   └── js/
 │       ├── main.js              # Entry point
 │       ├── config/
@@ -104,20 +108,26 @@ evac-simulator/
 │       │   ├── hazard.js        # Hazard placement and growth
 │       │   ├── navGrid.js       # Navigation grid and Dijkstra route fields
 │       │   ├── world.js         # Buildings, exits, spatial queries, collisions
+│       │   ├── density.js       # Local crowd density and floor occupancy/usage grids
 │       │   ├── terrain.js       # Terrain height function and O(1) lookup
 │       │   └── random.js        # Seeded random number generator
 │       ├── render/              # Three.js and canvas drawing
 │       │   ├── viewport.js      # Renderer, camera, mouse/touch orbit controls
 │       │   ├── sceneView.js     # Scene built from sim state; per-frame sync; disposal
+│       │   ├── humanoid.js      # Instanced walking human figures
+│       │   ├── heatmap.js       # Floor density / usage overlay
+│       │   ├── labels.js        # Building labels and exit signs
 │       │   ├── minimap.js       # Overhead 2D minimap
 │       │   └── preview.js       # Setup-screen blueprint previews
 │       ├── ui/
 │       │   ├── setup.js         # Setup screen inputs and seed
-│       │   ├── hud.js           # HUD and completion overlay
-│       │   ├── controls.js      # Control bar and keyboard shortcuts
+│       │   ├── hud.js           # Sidebar stats, overlays, status bar, results dialog
+│       │   ├── display.js       # Display options and legend
+│       │   ├── controls.js      # Playback bar, app bar and keyboard shortcuts
+│       │   ├── icons.js         # Inline SVG icons
 │       │   ├── log.js           # Event log
 │       │   └── theme.js         # Light/dark theme switching
-│       └── utils/               # DOM, formatting, storage and download helpers
+│       └── utils/               # Colour scale, DOM, formatting, storage and download helpers
 ├── test/
 │   └── simulation.test.js       # Headless tests for the simulation core
 ├── package.json                 # Dev server and test scripts (no dependencies)
@@ -171,6 +181,7 @@ This runs the headless test suite in `test/` with Node's built-in runner. The su
 - every hazard type
 - sim-time hazard timing and hazard clearing
 - that agents never end a step inside a building
+- the density measures
 - the exported summary
 
 ## Deployment
@@ -201,7 +212,7 @@ The site is fully static. On Vercel, use these settings:
 ### World
 
 - The world is a 60 × 60 unit square. A **layout** is a set of axis-aligned building footprints and an ordered list of candidate exits; the exit-count slider uses the first *N*.
-- **Terrain** is a deterministic sum-of-sines surface, flattened near the centre and sampled to an 81 × 81 grid. It is purely visual: agents move on a flat 2D plane.
+- **Terrain** is flat across the site and rolls gently toward the world edges. It is a deterministic sum-of-sines surface sampled to an 81 × 81 grid. It is purely visual: agents move on a flat 2D plane.
 - A **navigation grid** of 0.5-unit cells marks building footprints (plus a 0.6-unit clearance) and the world edge as blocked.
 
 ### Routing
@@ -220,6 +231,11 @@ Each step, an active agent:
 4. **Movement.** The route direction is combined with separation from agents within 1.4 units (using a spatial hash) and local repulsion from the hazard. Velocity is smoothed. Agents in danger move 40% faster.
 5. **Collision.** It is pushed out of any building footprint and kept inside the world.
 
+### Crowd density
+
+- **Local density:** for each agent, the number of people within 1.4 m divided by that circle's area, in people/m². It's used to colour figures and for the peak-density statistic.
+- **Floor grids:** a 1 m grid records live occupancy and accumulated usage (person-seconds of movement per cell). The heatmap overlay blurs and colours these.
+
 ### Hazards
 
 The hazard is a circular zone placed at a random open point near the centre. Once triggered, it grows to a type-specific maximum (`config/hazardTypes.js`):
@@ -236,11 +252,11 @@ Clearing the hazard removes it; agents keep evacuating along normal routes.
 
 ### Rendering
 
-`render/sceneView.js` builds the Three.js scene from the simulation state once per run, and syncs positions and colours every frame. All agents are drawn as a single instanced mesh. The renderer is reused between runs, and each run's geometries and materials are released when it ends.
+`render/sceneView.js` builds the Three.js scene from the simulation state once per run, and syncs it every frame. People are five instanced meshes: the body, two arms and two legs. Limbs pivot at the hip and shoulder, the walk cycle advances with the distance walked, and figures turn smoothly toward their direction of travel. All animation is render-only and never feeds back into the simulation. The renderer is reused between runs, and each run's geometries, materials and textures are released when it ends.
 
 ## Exported results
 
-**Export Results (JSON)** on the completion screen downloads a file like this:
+**Export JSON** in the results dialog downloads a file with this shape (the values are illustrative):
 
 ```jsonc
 {
@@ -249,10 +265,10 @@ Clearing the hazard removes it; agents keep evacuating along normal routes.
   "config":   { "presetId": "hospital", "presetName": "Hospital", "hazardType": "explosion", "agentCount": 150,
                 "panicLevel": 3, "exitCount": 3, "hazardDelay": 0, "seed": 4242 },
   "outcome":  { "complete": true, "simulatedTime": 69.07, "hazardTriggeredAt": 37.5, "evacuationStartedAt": 38.32,
-                "evacuated": 147, "casualties": 3, "remaining": 0, "survivalRate": 0.98 },
+                "evacuated": 147, "casualties": 3, "remaining": 0, "survivalRate": 0.98, "peakLocalDensity": 1.9 },
   "exits":    [ /* one entry per active exit: { "id", "x", "z", "evacuated" } */ ],
   "timeline": [ /* one sample per simulated second:
-                   { "t", "waiting", "moving", "evacuated", "inDanger", "casualties", "hazardRadius" } */ ]
+                   { "t", "waiting", "moving", "evacuated", "inDanger", "casualties", "meanDensity", "hazardRadius" } */ ]
 }
 ```
 
@@ -274,6 +290,7 @@ The timeline is sampled once per simulated second. A run with an automatic hazar
 - Simulation core separated from rendering, running headless with a fixed timestep and seeded RNG.
 - Grid-based routing (no stuck agents), hazard-aware rerouting, reaction delays.
 - Light/dark themes, touch controls, keyboard shortcuts, responsive layout, JSON export, automated tests.
+- Analysis-tool interface, walking human figures, density/speed colouring and floor density/usage heatmaps.
 
 **Next: data collection**
 - A batch runner (Node) that sweeps layouts, hazards and parameters and writes datasets (JSON/CSV).
