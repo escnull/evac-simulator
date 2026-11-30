@@ -1,0 +1,30 @@
+/* Base: fonts, reset, theme variables, shared elements */
+
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --red: #ff2d2d;
+  --orange: #ff7b00;
+  --yellow: #ffe600;
+  --green: #00ff88;
+  --blue: #00c8ff;
+  --purple: #8855ff;
+  --dark: #080c10;
+  --panel: rgba(8,14,20,0.92);
+  --border: rgba(0,200,255,0.2);
+  --mono: 'Share Tech Mono', monospace;
+  --display: 'Barlow Condensed', sans-serif;
+}
+
+body {
+  background: var(--dark);
+  color: #e0f0ff;
+  font-family: var(--mono);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+canvas { display: block; }
