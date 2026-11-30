@@ -1,0 +1,16 @@
+{
+  "name": "evac-simulator",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Browser-based 3D emergency evacuation simulator built with Three.js.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "npx --yes serve@14 -l 3000 .",
+    "start": "npx --yes serve@14 -l 3000 .",
+    "test": "node --test"
+  },
+  "license": "UNLICENSED"
+}
