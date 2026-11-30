@@ -14,6 +14,7 @@ import { createRng } from './random.js';
 import { createWorld, rebuildRouteFields } from './world.js';
 import { createHazard, activateHazard, deactivateHazard, growHazard } from './hazard.js';
 import { spawnAgents, stepAgents, retargetAgents, agentState, AGENT_STATE } from './agents.js';
+import { createFloorFields, updateFloorFields } from './density.js';
 
 /**
  * @param {object} config
@@ -42,7 +43,8 @@ export function createSimulation(config) {
     hazardAutoAt: config.hazardDelay > 0 ? config.hazardDelay : null,
     nextReplanAt: null,
     lastReplanRadius: 0,
-    stats: { waiting: agents.length, moving: 0, evacuated: 0, inDanger: 0, casualties: 0 },
+    stats: { waiting: agents.length, moving: 0, evacuated: 0, inDanger: 0, casualties: 0, peakDensity: 0 },
+    floor: createFloorFields(),
     timeline: [],
     nextSampleAt: 0,
     events: [],
@@ -80,6 +82,7 @@ export function stepSimulation(sim, dt) {
   growHazard(sim.hazard, dt);
   maybeReplan(sim);
   stepAgents(sim, dt);
+  updateFloorFields(sim.floor, sim.agents, dt);
   countAgents(sim);
 
   if (sim.time >= sim.nextSampleAt) sampleTimeline(sim);
@@ -149,6 +152,7 @@ export function summarizeRun(sim) {
       casualties: stats.casualties,
       remaining: stats.waiting + stats.moving,
       survivalRate: round(stats.evacuated / total, 4),
+      peakLocalDensity: round(stats.peakDensity),
     },
     exits: world.exits.map(e => ({ id: e.id, x: e.x, z: e.z, evacuated: e.evacuated })),
     timeline: sim.timeline,
@@ -174,6 +178,7 @@ function sampleTimeline(sim) {
     t: round(sim.time),
     waiting: s.waiting, moving: s.moving, evacuated: s.evacuated,
     inDanger: s.inDanger, casualties: s.casualties,
+    meanDensity: round(meanDensity(sim)),
     hazardRadius: round(sim.hazard.radius),
   });
   sim.nextSampleAt = sim.time + TIMELINE_INTERVAL;
@@ -194,6 +199,13 @@ function maybeReplan(sim) {
   if (!h.active || sim.nextReplanAt === null || sim.time < sim.nextReplanAt) return;
   if (h.radius - sim.lastReplanRadius > 0.5) replan(sim);
   else sim.nextReplanAt = h.radius >= h.targetRadius ? null : sim.time + REPLAN_INTERVAL;
+}
+
+/** Mean local density (people/m²) over agents still on site. */
+function meanDensity(sim) {
+  let sum = 0, n = 0;
+  for (const a of sim.agents) if (!a.evacuated && !a.casualty) { sum += a.density; n++; }
+  return n ? sum / n : 0;
 }
 
 function round(v, dp = 2) {
