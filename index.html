@@ -1,238 +1,247 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="EVAC SIM — a browser-based 3D emergency evacuation simulator.">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 <title>EVAC SIM — Emergency Evacuation Simulator</title>
 <script>
   // Apply the saved (or system) theme before first paint to avoid a flash.
   (function () {
     var t = null;
     try { t = localStorage.getItem('evacsim-theme'); } catch (e) {}
-    if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', t);
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="src/styles/base.css">
 <link rel="stylesheet" href="src/styles/setup.css">
 <link rel="stylesheet" href="src/styles/hud.css">
 </head>
 <body>
+<div class="app" id="app" data-screen="setup">
 
-<!-- ═══════════════════════ SETUP SCREEN ═══════════════════════ -->
-<main id="setup-screen">
-  <div class="setup-inner">
-    <header class="setup-header">
-      <button class="theme-toggle" id="theme-toggle-setup" type="button" aria-label="Switch colour theme">◐ <span class="theme-toggle-label">Light mode</span></button>
-      <h1 class="setup-logo">EVAC<span>SIM</span></h1>
-      <div class="setup-subtitle">Emergency Evacuation Simulator — Configuration</div>
-    </header>
-
-    <!-- Structure presets -->
-    <section aria-labelledby="lbl-structure">
-      <h2 class="setup-section-title" id="lbl-structure">Select Structure Layout</h2>
-      <div class="preset-grid" id="preset-grid" role="radiogroup" aria-labelledby="lbl-structure">
-        <!-- populated by JS -->
-      </div>
-    </section>
-
-    <!-- Hazard type -->
-    <section aria-labelledby="lbl-hazard">
-      <h2 class="setup-section-title" id="lbl-hazard">Hazard Type</h2>
-      <div class="hazard-grid" id="hazard-grid" role="radiogroup" aria-labelledby="lbl-hazard">
-        <div class="hazard-option selected" data-hazard="fire" role="radio" aria-checked="true" tabindex="0">
-          <div class="hazard-icon" aria-hidden="true">🔥</div>
-          <div class="hazard-name">FIRE</div>
-          <div class="hazard-sub">Spreads radially</div>
-        </div>
-        <div class="hazard-option" data-hazard="gas" role="radio" aria-checked="false" tabindex="-1">
-          <div class="hazard-icon" aria-hidden="true">☣️</div>
-          <div class="hazard-name">GAS LEAK</div>
-          <div class="hazard-sub">Diffuses wide</div>
-        </div>
-        <div class="hazard-option" data-hazard="flood" role="radio" aria-checked="false" tabindex="-1">
-          <div class="hazard-icon" aria-hidden="true">🌊</div>
-          <div class="hazard-name">FLOOD</div>
-          <div class="hazard-sub">Slow, wide spread</div>
-        </div>
-        <div class="hazard-option" data-hazard="structural" role="radio" aria-checked="false" tabindex="-1">
-          <div class="hazard-icon" aria-hidden="true">⚠️</div>
-          <div class="hazard-name">STRUCTURAL</div>
-          <div class="hazard-sub">Collapse zone</div>
-        </div>
-        <div class="hazard-option" data-hazard="explosion" role="radio" aria-checked="false" tabindex="-1">
-          <div class="hazard-icon" aria-hidden="true">💥</div>
-          <div class="hazard-name">EXPLOSION</div>
-          <div class="hazard-sub">Instant large radius</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Config sliders -->
-    <section aria-labelledby="lbl-params">
-      <h2 class="setup-section-title" id="lbl-params">Simulation Parameters</h2>
-      <div class="config-grid">
-        <div class="config-item">
-          <label class="config-label" for="sl-agents">
-            <span>Occupants</span>
-            <strong id="lbl-agents">60</strong>
-          </label>
-          <input type="range" id="sl-agents" min="20" max="200" value="60" step="10">
-        </div>
-        <div class="config-item">
-          <label class="config-label" for="sl-panic">
-            <span>Panic Level</span>
-            <strong id="lbl-panic">3</strong>
-          </label>
-          <input type="range" id="sl-panic" min="1" max="5" value="3" step="1">
-        </div>
-        <div class="config-item">
-          <label class="config-label" for="sl-exits">
-            <span>Exit Count</span>
-            <strong id="lbl-exits">3</strong>
-          </label>
-          <input type="range" id="sl-exits" min="1" max="6" value="3" step="1">
-        </div>
-        <div class="config-item">
-          <label class="config-label" for="sl-delay">
-            <span>Hazard Delay (s)</span>
-            <strong id="lbl-delay">0</strong>
-          </label>
-          <input type="range" id="sl-delay" min="0" max="30" value="0" step="5">
-        </div>
-        <div class="config-item">
-          <label class="config-label" for="inp-seed">
-            <span>Random Seed</span>
-            <button class="seed-new" id="btn-new-seed" type="button" title="Pick a new random seed">⟳ New</button>
-          </label>
-          <input type="text" inputmode="numeric" id="inp-seed" class="seed-input" autocomplete="off" spellcheck="false" aria-describedby="seed-help">
-          <div class="config-help" id="seed-help">Same seed + settings = same run</div>
-        </div>
-      </div>
-    </section>
-
-    <button class="launch-btn" id="launch-btn" type="button">▶ Launch Simulation</button>
-  </div>
-</main>
-
-<!-- ═══════════════════════ SIMULATOR ═══════════════════════ -->
-<div id="canvas-container"></div>
-
-<div id="hud">
-  <div id="topbar">
-    <div class="topbar-title">
-      <div id="title">EVAC<span>SIM</span></div>
-      <div id="struct-name-display">—</div>
+  <!-- ═════════ App bar ═════════ -->
+  <header class="appbar">
+    <button class="icon-btn sidebar-toggle" id="btn-sidebar" type="button" data-icon="menu" aria-label="Show or hide side panel" aria-controls="sidebar" aria-expanded="false"></button>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor"/><path d="M7 16.5V7.5h7M7 12h5.5M7 16.5h7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M16 12.5l2.5 2.5-2.5 2.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-name">EVAC SIM</span>
+      <span class="brand-sub">Evacuation Simulator</span>
     </div>
-    <div class="topbar-stats">
-      <div class="topbar-stat warn">
-        <span>ELAPSED</span>
-        <strong id="stat-time">00:00</strong>
+    <div class="appbar-scenario" id="struct-name-display" aria-live="polite"></div>
+    <div class="appbar-actions">
+      <button class="btn btn-ghost hud-only" id="btn-setup" type="button" data-icon="settings" title="Back to scenario setup (Esc)">New scenario</button>
+      <button class="icon-btn" id="theme-toggle" type="button" data-icon="theme" aria-label="Switch colour theme" title="Switch theme (T)"></button>
+    </div>
+  </header>
+
+  <!-- ═════════ Scenario setup ═════════ -->
+  <main id="setup-screen" class="setup">
+    <div class="setup-inner">
+      <div class="setup-head">
+        <h1>New scenario</h1>
+        <p>Choose a site layout, a hazard and the crowd parameters, then run the simulation.</p>
       </div>
-      <div class="topbar-stat">
-        <span>AGENTS</span>
-        <strong id="stat-total">—</strong>
-      </div>
-      <div class="topbar-stat safe">
-        <span>EVACUATED</span>
-        <strong id="stat-safe">0</strong>
-      </div>
-      <div class="topbar-stat danger">
-        <span>CASUALTIES</span>
-        <strong id="stat-casualties">0</strong>
-      </div>
-      <div class="topbar-stat danger">
-        <span>AT RISK</span>
-        <strong id="stat-risk">0</strong>
+
+      <section class="card" aria-labelledby="lbl-structure">
+        <h2 class="card-title" id="lbl-structure"><span class="step">1</span>Site layout</h2>
+        <div class="preset-grid" id="preset-grid" role="radiogroup" aria-labelledby="lbl-structure"></div>
+      </section>
+
+      <section class="card" aria-labelledby="lbl-hazard">
+        <h2 class="card-title" id="lbl-hazard"><span class="step">2</span>Hazard</h2>
+        <div class="hazard-grid" id="hazard-grid" role="radiogroup" aria-labelledby="lbl-hazard">
+          <div class="hazard-option selected" data-hazard="fire" role="radio" aria-checked="true" tabindex="0">
+            <span class="hazard-swatch" style="--sw:#e5484d"></span>
+            <div><div class="hazard-name">Fire</div><div class="hazard-sub">Spreads radially · 0.9 m/s</div></div>
+          </div>
+          <div class="hazard-option" data-hazard="gas" role="radio" aria-checked="false" tabindex="-1">
+            <span class="hazard-swatch" style="--sw:#8cc63f"></span>
+            <div><div class="hazard-name">Gas leak</div><div class="hazard-sub">Diffuses wide · 1.4 m/s</div></div>
+          </div>
+          <div class="hazard-option" data-hazard="flood" role="radio" aria-checked="false" tabindex="-1">
+            <span class="hazard-swatch" style="--sw:#2f8ae5"></span>
+            <div><div class="hazard-name">Flood</div><div class="hazard-sub">Slow, wide spread · 0.6 m/s</div></div>
+          </div>
+          <div class="hazard-option" data-hazard="structural" role="radio" aria-checked="false" tabindex="-1">
+            <span class="hazard-swatch" style="--sw:#f08c00"></span>
+            <div><div class="hazard-name">Structural</div><div class="hazard-sub">Collapse zone · 0.3 m/s</div></div>
+          </div>
+          <div class="hazard-option" data-hazard="explosion" role="radio" aria-checked="false" tabindex="-1">
+            <span class="hazard-swatch" style="--sw:#e6b800"></span>
+            <div><div class="hazard-name">Explosion</div><div class="hazard-sub">Instant large radius · 5 m/s</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="lbl-params">
+        <h2 class="card-title" id="lbl-params"><span class="step">3</span>Parameters</h2>
+        <div class="config-grid">
+          <div class="field">
+            <label class="field-label" for="sl-agents">Occupants <output id="lbl-agents">60</output></label>
+            <input type="range" id="sl-agents" min="20" max="200" value="60" step="10">
+          </div>
+          <div class="field">
+            <label class="field-label" for="sl-panic">Panic level <output id="lbl-panic">3</output></label>
+            <input type="range" id="sl-panic" min="1" max="5" value="3" step="1">
+          </div>
+          <div class="field">
+            <label class="field-label" for="sl-exits">Exits <output id="lbl-exits">3</output></label>
+            <input type="range" id="sl-exits" min="1" max="6" value="3" step="1">
+          </div>
+          <div class="field">
+            <label class="field-label" for="sl-delay">Hazard delay <output><span id="lbl-delay">0</span> s</output></label>
+            <input type="range" id="sl-delay" min="0" max="30" value="0" step="5">
+          </div>
+          <div class="field">
+            <label class="field-label" for="inp-seed">Random seed
+              <button class="link-btn" id="btn-new-seed" type="button" title="Pick a new random seed">New</button>
+            </label>
+            <input type="text" inputmode="numeric" id="inp-seed" class="text-input" autocomplete="off" spellcheck="false" aria-describedby="seed-help">
+            <div class="field-help" id="seed-help">Same seed and settings give the same run.</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="setup-footer">
+        <div class="setup-summary" id="setup-summary"></div>
+        <button class="btn btn-primary btn-lg" id="launch-btn" type="button" data-icon="run">Run simulation</button>
       </div>
     </div>
-    <div id="status-badge" class="standby" role="status" aria-live="polite">● STANDBY</div>
-  </div>
+  </main>
 
-  <div id="left-panel">
-    <div class="panel-box">
-      <div class="panel-label">Evacuation Progress</div>
-      <div class="evac-bar-wrap">
-        <div class="evac-bar-label">
-          <span>CLEARED</span>
-          <span id="evac-pct">0%</span>
+  <!-- ═════════ Simulation workspace ═════════ -->
+  <div id="hud" class="workspace">
+    <aside class="sidebar" id="sidebar" aria-label="Simulation panel">
+      <section class="panel">
+        <h3 class="panel-title">Occupants</h3>
+        <div class="progress-head"><span>Evacuated</span><span><strong id="stat-safe">0</strong> / <span id="stat-total">0</span> · <span id="evac-pct">0%</span></span></div>
+        <div class="progress" role="progressbar" aria-label="Evacuated" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="evac-progress"><div class="progress-fill" id="evac-bar"></div></div>
+        <dl class="stats">
+          <div><dt><i class="dot" style="--c:var(--agent-idle)"></i>Waiting</dt><dd id="s-waiting">0</dd></div>
+          <div><dt><i class="dot" style="--c:var(--agent-moving)"></i>Moving</dt><dd id="s-moving">0</dd></div>
+          <div><dt><i class="dot" style="--c:var(--success)"></i>Evacuated</dt><dd id="s-evac">0</dd></div>
+          <div><dt><i class="dot" style="--c:var(--agent-danger)"></i>In danger</dt><dd id="s-danger">0</dd></div>
+          <div><dt><i class="dot" style="--c:var(--agent-casualty)"></i>Casualties</dt><dd id="s-cas">0</dd></div>
+          <div><dt>Peak density</dt><dd><span id="s-peak">0.0</span> <small>p/m²</small></dd></div>
+        </dl>
+      </section>
+
+      <section class="panel" id="hazard-panel">
+        <h3 class="panel-title">Hazard <span class="panel-badge" id="hazard-type-label">Fire</span></h3>
+        <dl class="stats">
+          <div><dt>Status</dt><dd id="hz-status">Not triggered</dd></div>
+          <div><dt>Radius</dt><dd><span id="hz-radius">0.0</span> <small>m</small></dd></div>
+          <div><dt>Growth</dt><dd><span id="hz-growth">0.0</span> <small>m/s</small></dd></div>
+          <div><dt>People in zone</dt><dd id="hz-inzone">0</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel">
+        <h3 class="panel-title">Display</h3>
+        <div class="form-row">
+          <label for="sel-color">Colour people by</label>
+          <select id="sel-color" class="select">
+            <option value="state">State</option>
+            <option value="density">Local density</option>
+            <option value="speed">Speed</option>
+          </select>
         </div>
-        <div class="evac-bar-track" role="progressbar" aria-label="Evacuated" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="evac-progress">
-          <div class="evac-bar-fill" id="evac-bar"></div>
+        <div class="form-row">
+          <label for="sel-floor">Floor overlay</label>
+          <select id="sel-floor" class="select">
+            <option value="off">None</option>
+            <option value="density">Density (live)</option>
+            <option value="usage">Usage (accumulated)</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="chk-labels" checked> Building and exit labels</label>
+        <label class="check"><input type="checkbox" id="chk-minimap" checked> Overhead map</label>
+      </section>
+
+      <section class="panel">
+        <h3 class="panel-title">Legend</h3>
+        <div id="legend"></div>
+      </section>
+
+      <section class="panel panel-log">
+        <h3 class="panel-title">Event log</h3>
+        <div id="event-log" aria-live="polite" aria-label="Event log"></div>
+      </section>
+    </aside>
+
+    <div class="viewport" id="viewport">
+      <div id="canvas-container"></div>
+
+      <div class="vp-overlay vp-top-left">
+        <div id="status-badge" class="chip chip-standby" role="status" aria-live="polite">Standby</div>
+        <ol class="phase-steps" aria-label="Simulation phase">
+          <li id="ph-standby">Standby</li>
+          <li id="ph-alert">Alert</li>
+          <li id="ph-evac">Evacuating</li>
+          <li id="ph-done">Complete</li>
+        </ol>
+      </div>
+
+      <div class="vp-overlay vp-top-right counter" aria-hidden="true">
+        <span class="counter-label">Exited</span>
+        <span class="counter-value"><span id="ov-exited">0</span><span class="counter-total"> / <span id="ov-total">0</span></span></span>
+      </div>
+
+      <div class="vp-overlay vp-bottom-right minimap-wrap" id="minimap-wrap">
+        <div class="minimap-label">Plan view</div>
+        <canvas id="minimap" width="160" height="160" aria-label="Overhead map of people, exits and hazard" role="img"></canvas>
+      </div>
+
+      <div class="playbar" id="controls" role="toolbar" aria-label="Simulation controls">
+        <button class="pb-btn" id="btn-reset" type="button" data-icon="replay" title="Replay with the same seed (R)" aria-label="Replay"></button>
+        <button class="pb-btn pb-primary" id="btn-play" type="button" title="Pause / play (Space)" aria-label="Pause"></button>
+        <span class="pb-sep"></span>
+        <button class="pb-btn" id="btn-slower" type="button" data-icon="minus" title="Slower (−)" aria-label="Slower"></button>
+        <span class="pb-speed" id="speed-display" aria-label="Simulation speed">1×</span>
+        <button class="pb-btn" id="btn-faster" type="button" data-icon="plus" title="Faster (+)" aria-label="Faster"></button>
+        <span class="pb-sep"></span>
+        <button class="pb-btn pb-danger" id="btn-hazard" type="button" title="Trigger / clear hazard (H)">Trigger hazard</button>
+        <span class="pb-sep"></span>
+        <button class="pb-btn" id="btn-view-3d" type="button" data-icon="view3d" title="Perspective view" aria-label="Perspective view"></button>
+        <button class="pb-btn" id="btn-view-top" type="button" data-icon="top" title="Top view" aria-label="Top view"></button>
+      </div>
+
+      <div id="completion-overlay" class="modal-backdrop" role="dialog" aria-modal="false" aria-labelledby="complete-title">
+        <div class="modal">
+          <div class="modal-kicker">Run finished</div>
+          <h2 class="modal-title" id="complete-title">Evacuation complete</h2>
+          <div class="modal-sub" id="complete-sub"></div>
+          <div class="result-grid">
+            <div><div class="result-n" id="comp-safe">0</div><div class="result-l">Evacuated</div></div>
+            <div><div class="result-n" id="comp-cas">0</div><div class="result-l">Casualties</div></div>
+            <div><div class="result-n" id="comp-time">0:00</div><div class="result-l">Total time</div></div>
+            <div><div class="result-n" id="comp-peak">0.0</div><div class="result-l">Peak p/m²</div></div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" id="btn-export" type="button" data-icon="download">Export JSON</button>
+            <button class="btn btn-ghost" id="btn-replay" type="button" data-icon="replay">Replay seed</button>
+            <button class="btn btn-primary" id="btn-again" type="button" data-icon="run">Run again</button>
+          </div>
+          <button class="modal-close" id="btn-close-modal" type="button" data-icon="clear" aria-label="Close results"></button>
         </div>
       </div>
-      <div class="stat-list">
-        <div class="stat-row"><span>Waiting</span><span class="val blue" id="s-waiting">0</span></div>
-        <div class="stat-row"><span>Moving</span><span class="val yellow" id="s-moving">0</span></div>
-        <div class="stat-row"><span>Evacuated</span><span class="val green" id="s-evac">0</span></div>
-        <div class="stat-row"><span>In Danger</span><span class="val orange" id="s-danger">0</span></div>
-        <div class="stat-row"><span>Casualties</span><span class="val red" id="s-cas">0</span></div>
-      </div>
     </div>
 
-    <div class="panel-box panel-phase">
-      <div class="panel-label">Sim Phase</div>
-      <div class="phase-row"><div class="phase-dot active" id="ph-standby"></div>STANDBY — AWAITING HAZARD</div>
-      <div class="phase-row"><div class="phase-dot" id="ph-alert"></div>HAZARD TRIGGERED</div>
-      <div class="phase-row"><div class="phase-dot" id="ph-evac"></div>EVACUATION ACTIVE</div>
-      <div class="phase-row"><div class="phase-dot" id="ph-done"></div>EVACUATION COMPLETE</div>
-    </div>
-
-    <div class="panel-box panel-legend">
-      <div class="panel-label">Legend</div>
-      <div class="legend-item"><div class="legend-dot agent-idle"></div>Idle (standby)</div>
-      <div class="legend-item"><div class="legend-dot agent-moving"></div>Evacuating</div>
-      <div class="legend-item"><div class="legend-dot agent-danger"></div>In danger zone</div>
-      <div class="legend-item"><div class="legend-dot agent-casualty"></div>Casualty</div>
-      <div class="legend-item"><div class="legend-dot exit-zone"></div>Exit zone</div>
-      <div class="legend-item"><div class="legend-sq building"></div>Building</div>
-    </div>
-  </div>
-
-  <div id="right-panel">
-    <div id="minimap-label">OVERHEAD MAP</div>
-    <canvas id="minimap" width="160" height="160" aria-label="Overhead map of agents, exits and hazard" role="img"></canvas>
-    <div id="hazard-info">
-      <div class="hazard-label" id="hazard-type-label">⚠ FIRE ACTIVE</div>
-      <div class="hazard-stat">Radius<span id="hz-radius">0m</span></div>
-      <div class="hazard-stat">In zone<span id="hz-inzone">0</span></div>
-      <div class="hazard-stat">Growth<span id="hz-growth">—</span></div>
-    </div>
-  </div>
-
-  <div id="event-log" aria-live="polite" aria-label="Event log"></div>
-
-  <div id="controls" role="toolbar" aria-label="Simulation controls">
-    <button class="ctrl-btn" id="btn-setup" type="button" title="Back to setup (Esc)">⚙ Setup</button>
-    <button class="ctrl-btn" id="btn-reset" type="button" title="Replay with the same seed (R)">↺ Reset</button>
-    <button class="ctrl-btn" id="btn-play" type="button" title="Pause / play (Space)">❚❚ Pause</button>
-    <div id="speed-display" aria-label="Simulation speed">1×</div>
-    <button class="ctrl-btn" id="btn-slower" type="button" title="Slower (−)">− Speed</button>
-    <button class="ctrl-btn" id="btn-faster" type="button" title="Faster (+)">+ Speed</button>
-    <button class="ctrl-btn danger" id="btn-hazard" type="button" title="Trigger / clear hazard (H)">⚠ Trigger Hazard</button>
-    <button class="ctrl-btn" id="theme-toggle-hud" type="button" aria-label="Switch colour theme" title="Switch theme (T)">◐</button>
-  </div>
-
-  <div id="scanlines"></div>
-
-  <div id="completion-overlay" role="dialog" aria-labelledby="complete-title">
-    <div class="complete-title" id="complete-title">EVACUATION COMPLETE</div>
-    <div class="complete-sub" id="complete-sub">All agents have cleared the zone</div>
-    <div class="complete-stats">
-      <div class="complete-stat"><div class="n" id="comp-safe">0</div><div class="l">EVACUATED</div></div>
-      <div class="complete-stat"><div class="n" id="comp-cas">0</div><div class="l">CASUALTIES</div></div>
-      <div class="complete-stat"><div class="n" id="comp-time">0:00</div><div class="l">TOTAL TIME</div></div>
-    </div>
-    <div class="complete-actions">
-      <button class="ctrl-btn" id="btn-again" type="button">↺ Run Again (new seed)</button>
-      <button class="ctrl-btn" id="btn-replay" type="button">↺ Replay Same Seed</button>
-      <button class="ctrl-btn" id="btn-export" type="button">⬇ Export Results (JSON)</button>
-    </div>
+    <footer class="statusbar" aria-label="Status">
+      <span>Phase <strong id="sb-phase">Standby</strong></span>
+      <span>Time <strong id="stat-time">00:00</strong></span>
+      <span>Speed <strong id="sb-speed">1×</strong></span>
+      <span>At risk <strong id="stat-risk">0</strong></span>
+      <span>Casualties <strong id="stat-casualties">0</strong></span>
+      <span class="sb-right">Seed <strong id="sb-seed">—</strong></span>
+      <span><strong id="sb-fps">—</strong> fps</span>
+    </footer>
   </div>
 </div>
 
