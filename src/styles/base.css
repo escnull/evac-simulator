@@ -1,0 +1,139 @@
+/* Base: reset, theme variables (dark + light), shared elements */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/*
+ * Colours are defined as space-separated RGB triplets so components can add
+ * transparency: rgb(var(--blue-rgb) / 0.2). Solid shorthands follow below.
+ */
+:root,
+[data-theme="dark"] {
+  --blue-rgb: 0 200 255;
+  --red-rgb: 255 45 45;
+  --orange-rgb: 255 123 0;
+  --yellow-rgb: 255 230 0;
+  --green-rgb: 0 255 136;
+  --purple-rgb: 136 85 255;
+  --fg-rgb: 255 255 255;        /* text/lines drawn at varying opacity */
+  --surface-rgb: 8 18 30;       /* cards and panels */
+  --surface-deep-rgb: 0 10 20;  /* insets (previews, minimap) */
+  --shade-rgb: 0 0 0;           /* gradients and overlays over the 3D view */
+
+  --bg: #080c10;
+  --bg-setup: #060a0e;
+  --text: #e0f0ff;
+  --text-strong: #fff;
+  --on-accent: #080c10;         /* text on a solid accent background */
+  --green-2: #00ffcc;
+  --panel: rgb(8 14 20 / 0.92);
+
+  --agent-idle: #8888cc;
+  --agent-moving: #00c8ff;
+  --agent-danger: #ff7b00;
+  --agent-casualty: #ff2d2d;
+  --exit-zone: #00ff88;
+  --building: #3d2f6e;
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --blue-rgb: 0 118 182;
+  --red-rgb: 206 32 40;
+  --orange-rgb: 206 96 0;
+  --yellow-rgb: 166 124 0;
+  --green-rgb: 0 150 82;
+  --purple-rgb: 92 64 196;
+  --fg-rgb: 16 28 40;
+  --surface-rgb: 255 255 255;
+  --surface-deep-rgb: 236 242 246;
+  --shade-rgb: 236 242 246;
+
+  --bg: #e4ecf1;
+  --bg-setup: #eef3f6;
+  --text: #1a2a38;
+  --text-strong: #0c1824;
+  --on-accent: #fff;
+  --green-2: #00a88a;
+  --panel: rgb(255 255 255 / 0.9);
+
+  --agent-idle: #6a6ab8;
+  --agent-moving: #0088cc;
+  --agent-danger: #e06a00;
+  --agent-casualty: #d42020;
+  --exit-zone: #00b862;
+  --building: #9d8be0;
+
+  color-scheme: light;
+}
+
+:root {
+  --red: rgb(var(--red-rgb));
+  --orange: rgb(var(--orange-rgb));
+  --yellow: rgb(var(--yellow-rgb));
+  --green: rgb(var(--green-rgb));
+  --blue: rgb(var(--blue-rgb));
+  --purple: rgb(var(--purple-rgb));
+  --dark: var(--bg);
+  --border: rgb(var(--blue-rgb) / 0.2);
+  --mono: 'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+  transition: background-color 0.2s;
+}
+
+canvas { display: block; }
+
+button { font: inherit; }
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.noscript {
+  position: fixed;
+  inset: auto 0 0 0;
+  padding: 12px;
+  text-align: center;
+  background: var(--red);
+  color: #fff;
+  z-index: 200;
+}
+
+/* Theme toggle (setup header and HUD) */
+.theme-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  background: rgb(var(--surface-rgb) / 0.8);
+  color: var(--blue);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--blue); }
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
