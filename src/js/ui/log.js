@@ -1,8 +1,8 @@
-/** On-screen event log (bottom right of the HUD). */
+/** Event log in the sidebar (newest first). */
 import { formatClock } from '../utils/format.js';
 import { $ } from '../utils/dom.js';
 
-const MAX_ENTRIES = 14;
+const MAX_ENTRIES = 60;
 
 /**
  * Add a timestamped entry to the event log.
@@ -14,7 +14,13 @@ export function log(msg, type = '', time = 0) {
   const el = $('event-log');
   const entry = document.createElement('div');
   entry.className = 'log-entry ' + type;
-  entry.textContent = `[${formatClock(time)}] ${msg}`;
+  const t = document.createElement('span');
+  t.className = 'log-time';
+  t.textContent = formatClock(time);
+  const m = document.createElement('span');
+  m.className = 'log-msg';
+  m.textContent = msg;
+  entry.append(t, m);
   el.insertBefore(entry, el.firstChild);
   while (el.children.length > MAX_ENTRIES) el.removeChild(el.lastChild);
 }
