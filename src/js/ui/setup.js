@@ -1,5 +1,6 @@
 /** Setup screen: preset cards, hazard picker, parameter sliders, seed and launch. */
 import { PRESETS } from '../config/presets.js';
+import { HAZARD_TYPES } from '../config/hazardTypes.js';
 import { drawPreview } from '../render/preview.js';
 import { randomSeed, parseSeed } from '../sim/random.js';
 import { currentTheme, onThemeChange } from './theme.js';
@@ -32,6 +33,17 @@ function refreshPreviews() {
   document.querySelectorAll('.preset-preview canvas').forEach((cvs, i) => {
     drawPreview(cvs, PRESETS[i], setup.exitCount, theme);
   });
+  refreshSummary();
+}
+
+/** One-line summary of the current choices next to the Run button. */
+function refreshSummary() {
+  const el = $('setup-summary');
+  if (!el) return;
+  const exits = Math.min(setup.exitCount, setup.preset.defaultExits.length);
+  const delay = setup.hazardDelay > 0 ? `auto-hazard after ${setup.hazardDelay} s` : 'manual hazard trigger';
+  el.innerHTML = `<strong>${setup.preset.name}</strong> · ${HAZARD_TYPES[setup.hazardType].label} · ` +
+    `${setup.agentCount} occupants · panic ${setup.panicLevel} · ${exits} exit${exits === 1 ? '' : 's'} · ${delay}`;
 }
 
 /**
@@ -83,7 +95,7 @@ function buildPresetCards() {
     const pv = document.createElement('div');
     pv.className = 'preset-preview';
     const cvs = document.createElement('canvas');
-    cvs.width = 300; cvs.height = 80;
+    cvs.width = 440; cvs.height = 180;
     cvs.setAttribute('aria-hidden', 'true');
     pv.appendChild(cvs);
     card.insertBefore(pv, card.querySelector('.preset-tags'));
@@ -98,7 +110,7 @@ function buildPresetCards() {
 
 function bindHazardOptions() {
   const opts = [...document.querySelectorAll('.hazard-option')];
-  radioGroup(opts, el => el.dataset.hazard === setup.hazardType, el => { setup.hazardType = el.dataset.hazard; });
+  radioGroup(opts, el => el.dataset.hazard === setup.hazardType, el => { setup.hazardType = el.dataset.hazard; refreshSummary(); });
 }
 
 function hookSlider(id, lblId, key) {
