@@ -125,3 +125,16 @@ test('run summary is complete and consistent', () => {
   assert.ok(s.timeline.length > 2);
   assert.doesNotThrow(() => JSON.stringify(s));
 });
+
+test('density measures are consistent', () => {
+  const sim = createSimulation({ ...base, agentCount: 120 });
+  for (let i = 0; i < 300; i++) stepSimulation(sim, FIXED_DT);
+  const active = sim.agents.filter(a => !a.evacuated && !a.casualty);
+  const occupancy = sim.floor.occupancy.reduce((n, v) => n + v, 0);
+  assert.equal(occupancy, active.length);
+  assert.ok(active.every(a => a.density > 0));
+  assert.ok(sim.stats.peakDensity >= Math.max(...active.map(a => a.density)));
+  while (!sim.complete && sim.time < 300) stepSimulation(sim, FIXED_DT);
+  assert.ok(sim.floor.usage.reduce((n, v) => n + v, 0) > 0);
+  assert.ok(summarizeRun(sim).outcome.peakLocalDensity > 0);
+});
