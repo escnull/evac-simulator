@@ -1,8 +1,9 @@
 /**
  * Terrain height model.
  *
- * Heights come from a sum of sines (deterministic, not random), flattened
- * toward the centre of the site. They are sampled once onto a grid that
+ * Heights come from a sum of sines (deterministic, not random). The site
+ * itself is flat; the ground rolls gently only toward the world edges.
+ * Terrain is visual only: agents move on a flat 2D plane. They are sampled once onto a grid that
  * matches the rendered terrain mesh, and looked up with bilinear
  * interpolation, an O(1) lookup that follows the mesh surface.
  */
@@ -15,11 +16,14 @@ export function smoothNoise(x, z, scale, amp) {
        + Math.cos(x*scale*3.7+2.1)*Math.sin(z*scale*3.2+1.1)*amp*0.25;
 }
 
-/** Exact terrain height at (x, z): flat near the centre, rolling further out. */
+/** Peak height of the gentle ground undulation, in metres. */
+export const TERRAIN_AMPLITUDE = 0.6;
+
+/** Exact terrain height at (x, z): flat across the site, gently rolling toward the edges. */
 export function terrainHeightAt(x, z) {
   const distCenter = Math.sqrt(x*x + z*z);
-  const flatFactor = Math.min(1, distCenter / 14);
-  return smoothNoise(x, z, 0.1, 2.0) * flatFactor;
+  const flatFactor = Math.min(1, Math.max(0, (distCenter - 12) / 16));
+  return smoothNoise(x, z, 0.1, TERRAIN_AMPLITUDE) * flatFactor;
 }
 
 /**
