@@ -50,8 +50,10 @@ export function initTheme() {
 }
 
 function updateToggleLabels() {
-  const next = currentThemeName() === 'dark' ? 'Light mode' : 'Dark mode';
-  document.querySelectorAll('.theme-toggle-label').forEach(el => { el.textContent = next; });
-  document.querySelectorAll('#theme-toggle-setup, #theme-toggle-hud')
-    .forEach(el => el.setAttribute('aria-label', `Switch to ${next.toLowerCase()}`));
+  const next = currentThemeName() === 'dark' ? 'light' : 'dark';
+  const el = document.getElementById('theme-toggle');
+  if (el) {
+    el.setAttribute('aria-label', `Switch to ${next} theme`);
+    el.title = `Switch to ${next} theme (T)`;
+  }
 }
