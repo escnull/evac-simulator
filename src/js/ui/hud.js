@@ -1,18 +1,19 @@
 /**
- * HUD rendering: statistics, phase indicator, status badge, hazard panel,
- * buttons and the completion overlay. Everything is derived from the
+ * Workspace HUD: sidebar statistics, viewport overlays, playback bar state,
+ * status bar and the results dialog. Everything is derived from the
  * simulation state each frame; DOM writes happen only when a value changes.
  */
 import { HAZARD_TYPES } from '../config/hazardTypes.js';
 import { formatClock, formatDuration } from '../utils/format.js';
+import { ICONS } from './icons.js';
 import { $ } from '../utils/dom.js';
 
 const PHASES = ['standby', 'alert', 'evacuating', 'done'];
 const PHASE_ELS = { standby: 'ph-standby', alert: 'ph-alert', evacuating: 'ph-evac', done: 'ph-done' };
+const PHASE_LABEL = { standby: 'Standby', alert: 'Alert', evacuating: 'Evacuating', done: 'Complete' };
 
 const cache = new Map();
 
-/** Set an element's text only if it changed. */
 function text(id, value) {
   const v = String(value);
   if (cache.get(id) === v) return;
@@ -20,7 +21,6 @@ function text(id, value) {
   $(id).textContent = v;
 }
 
-/** Set an attribute/property only if it changed. */
 function prop(id, key, value, apply) {
   const k = id + '|' + key;
   if (cache.get(k) === value) return;
@@ -33,71 +33,79 @@ export function resetHUD() {
   cache.clear();
 }
 
-/** Refresh the whole HUD from the simulation and app state. */
-export function updateHUD(sim, { running, speed }) {
+/** Refresh everything from the simulation and app state. */
+export function updateHUD(sim, { running, speed, fps }) {
   const s = sim.stats;
   const total = sim.agents.length;
   const pct = Math.round(s.evacuated / total * 100);
 
-  text('stat-time', formatClock(sim.time));
-  text('stat-total', total);
+  // Sidebar: occupants
   text('stat-safe', s.evacuated);
-  text('stat-casualties', s.casualties);
-  text('stat-risk', s.inDanger);
+  text('stat-total', total);
+  text('evac-pct', pct + '%');
+  prop('evac-bar', 'width', pct, (el, v) => { el.style.width = v + '%'; });
+  prop('evac-progress', 'aria', pct, (el, v) => el.setAttribute('aria-valuenow', String(v)));
   text('s-waiting', s.waiting);
   text('s-moving', s.moving);
   text('s-evac', s.evacuated);
   text('s-danger', s.inDanger);
   text('s-cas', s.casualties);
-  text('evac-pct', pct + '%');
-  prop('evac-bar', 'width', pct, (el, v) => { el.style.width = v + '%'; });
-  prop('evac-progress', 'aria', pct, (el, v) => el.setAttribute('aria-valuenow', String(v)));
+  text('s-peak', s.peakDensity.toFixed(1));
 
-  // Phase dots
+  // Sidebar: hazard
+  const hz = sim.hazard;
+  const cfg = HAZARD_TYPES[hz.type];
+  text('hazard-type-label', cfg?.label ?? hz.type);
+  prop('hazard-type-label', 'active', hz.active, (el, v) => el.classList.toggle('active', v));
+  text('hz-status', hz.active ? 'Active' : hz.triggeredAt !== null ? 'Cleared' : sim.hazardAutoAt !== null ? `Auto at ${formatClock(sim.hazardAutoAt)}` : 'Not triggered');
+  text('hz-radius', hz.radius.toFixed(1));
+  text('hz-growth', (hz.active && hz.radius < hz.targetRadius ? hz.growthRate : 0).toFixed(1));
+  text('hz-inzone', s.inDanger);
+
+  // Viewport overlays
+  text('ov-exited', s.evacuated);
+  text('ov-total', total);
   const idx = PHASES.indexOf(sim.phase);
   PHASES.forEach((ph, i) => {
-    const cls = i < idx ? 'phase-dot done'
-      : i === idx ? 'phase-dot active' + (ph === 'alert' ? ' alert' : '')
-      : 'phase-dot';
-    prop(PHASE_ELS[ph], 'class', cls, (el, v) => { el.className = v; });
+    prop(PHASE_ELS[ph], 'class', i < idx ? 'done' : i === idx ? 'active' : '', (el, v) => { el.className = v; });
   });
+  let chip;
+  if (sim.phase === 'done') chip = ['complete', 'Evacuation complete'];
+  else if (sim.phase === 'standby') chip = ['standby', 'Standby — awaiting hazard'];
+  else if (sim.phase === 'alert') chip = ['alert', `${cfg?.label ?? hz.type} detected — alarm raised`];
+  else chip = ['evacuating', hz.active ? `Evacuating — ${(cfg?.label ?? hz.type).toLowerCase()} active` : 'Evacuating'];
+  prop('status-badge', 'class', chip[0], (el, v) => { el.className = 'chip chip-' + v; });
+  text('status-badge', chip[1]);
 
-  // Status badge
-  const hz = sim.hazard;
-  const typeName = hz.type.toUpperCase();
-  let badge;
-  if (sim.phase === 'done') badge = ['complete', '✓ COMPLETE'];
-  else if (sim.phase === 'standby') badge = ['standby', '● STANDBY'];
-  else if (sim.phase === 'alert' && hz.active) badge = ['hazard', `⚠ ${typeName} ACTIVE`];
-  else badge = ['evacuating', '▶ EVACUATING'];
-  prop('status-badge', 'class', badge[0], (el, v) => { el.className = v; });
-  text('status-badge', badge[1]);
-
-  // Hazard panel
-  prop('hazard-info', 'visible', hz.active, (el, v) => el.classList.toggle('visible', v));
-  if (hz.active) {
-    text('hazard-type-label', `⚠ ${typeName} ACTIVE`);
-    text('hz-radius', hz.radius.toFixed(1) + 'm');
-    text('hz-inzone', s.inDanger);
-    text('hz-growth', (HAZARD_TYPES[hz.type]?.growthRate ?? hz.growthRate).toFixed(1) + 'm/s');
-  }
-
-  // Buttons
-  prop('btn-hazard', 'armed', hz.active, (el, armed) => {
-    el.textContent = armed ? '✕ Clear Hazard' : '⚠ Trigger Hazard';
-    el.className = armed ? 'ctrl-btn hazard-armed' : 'ctrl-btn danger';
-  });
-  prop('btn-hazard', 'disabled', sim.complete, (el, v) => { el.disabled = v; });
+  // Playback bar
   prop('btn-play', 'running', running, (el, r) => {
-    el.textContent = r ? '❚❚ Pause' : '▶ Play';
-    el.className = r ? 'ctrl-btn active' : 'ctrl-btn';
+    el.innerHTML = r ? ICONS.pause : ICONS.play;
+    el.setAttribute('aria-label', r ? 'Pause' : 'Play');
     el.setAttribute('aria-pressed', String(!r));
   });
+  prop('btn-hazard', 'armed', hz.active, (el, armed) => {
+    el.innerHTML = (armed ? ICONS.clear : ICONS.hazard) + `<span>${armed ? 'Clear hazard' : 'Trigger hazard'}</span>`;
+    el.classList.toggle('armed', armed);
+  });
+  prop('btn-hazard', 'disabled', sim.complete, (el, v) => { el.disabled = v; });
   text('speed-display', speed + '×');
+
+  // Status bar
+  text('sb-phase', PHASE_LABEL[sim.phase]);
+  text('stat-time', formatClock(sim.time));
+  text('sb-speed', speed + '×');
+  text('stat-risk', s.inDanger);
+  text('stat-casualties', s.casualties);
+  text('sb-fps', fps ? Math.round(fps) : '—');
 }
 
-export function setStructureLabel(name, seed) {
-  $('struct-name-display').textContent = `${name.toUpperCase()} · SEED ${seed}`;
+/** Show the scenario in the app bar and status bar. */
+export function setScenarioInfo(sim) {
+  const c = sim.config;
+  const hz = HAZARD_TYPES[c.hazardType]?.label ?? c.hazardType;
+  $('struct-name-display').innerHTML =
+    `<strong>${c.preset.name}</strong> · ${hz} · ${sim.agents.length} occupants · panic ${c.panicLevel} · ${sim.world.exits.length} exits`;
+  $('sb-seed').textContent = c.seed;
 }
 
 export function showCompletion(sim) {
@@ -105,7 +113,9 @@ export function showCompletion(sim) {
   $('comp-safe').textContent = s.evacuated;
   $('comp-cas').textContent = s.casualties;
   $('comp-time').textContent = formatDuration(sim.time);
-  $('complete-sub').textContent = `${Math.round(s.evacuated / sim.agents.length * 100)}% survival rate`;
+  $('comp-peak').textContent = s.peakDensity.toFixed(1);
+  $('complete-sub').textContent =
+    `${Math.round(s.evacuated / sim.agents.length * 100)}% survival · ${sim.config.preset.name} · seed ${sim.config.seed}`;
   $('completion-overlay').classList.add('visible');
   $('btn-again').focus({ preventScroll: true });
 }
@@ -114,8 +124,11 @@ export function hideCompletion() {
   $('completion-overlay').classList.remove('visible');
 }
 
-/** Switch between the setup screen and the simulator HUD. */
+/** Switch between the setup screen and the simulation workspace. */
 export function showSetupScreen(show) {
-  $('setup-screen').style.display = show ? 'flex' : 'none';
-  $('hud').style.display = show ? 'none' : 'block';
+  $('app').dataset.screen = show ? 'setup' : 'sim';
+  if (show) {
+    $('struct-name-display').textContent = '';
+    $('app').classList.remove('sidebar-open');
+  }
 }
