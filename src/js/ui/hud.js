@@ -58,6 +58,7 @@ export function updateHUD(sim, { running, speed, fps }) {
   text('hazard-type-label', cfg?.label ?? hz.type);
   prop('hazard-type-label', 'active', hz.active, (el, v) => el.classList.toggle('active', v));
   text('hz-status', hz.active ? 'Active' : hz.triggeredAt !== null ? 'Cleared' : sim.hazardAutoAt !== null ? `Auto at ${formatClock(sim.hazardAutoAt)}` : 'Not triggered');
+  text('hz-origin', hz.room ?? `(${hz.x.toFixed(0)}, ${hz.z.toFixed(0)})`);
   text('hz-radius', hz.radius.toFixed(1));
   text('hz-growth', (hz.active && hz.radius < hz.targetRadius ? hz.growthRate : 0).toFixed(1));
   text('hz-inzone', s.inDanger);
@@ -104,7 +105,7 @@ export function setScenarioInfo(sim) {
   const c = sim.config;
   const hz = HAZARD_TYPES[c.hazardType]?.label ?? c.hazardType;
   $('struct-name-display').innerHTML =
-    `<strong>${c.preset.name}</strong> · ${hz} · ${sim.agents.length} occupants · panic ${c.panicLevel} · ${sim.world.exits.length} exits`;
+    `<strong>${c.preset.name}</strong> · ${sim.world.kind === 'interior' ? 'Interior' : 'Outdoor site'} · ${hz} · ${sim.agents.length} occupants · panic ${c.panicLevel} · ${sim.world.exits.length} exits open`;
   $('sb-seed').textContent = c.seed;
 }
 
