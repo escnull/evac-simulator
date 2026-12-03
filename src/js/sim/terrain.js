@@ -53,3 +53,8 @@ export function createTerrain() {
 
   return { size: n, step, heights, heightAt };
 }
+
+/** Level ground at height 0 (used for building interiors). */
+export function createFlatTerrain() {
+  return { size: 0, step: 0, heights: null, heightAt: () => 0, flat: true };
+}
