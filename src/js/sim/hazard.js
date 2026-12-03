@@ -1,22 +1,26 @@
 /**
- * Hazard model: a circular danger zone that grows from a point until it
- * reaches a type-specific maximum radius. Type parameters live in
- * config/hazardTypes.js.
+ * Hazard model: a danger zone that spreads from an origin through open space.
+ *
+ * The zone covers every point whose walking distance from the origin (around
+ * walls, through doors) is less than the current radius. Indoors that means
+ * smoke or fire reaches a room only through its doorway. The radius starts at
+ * a type-specific size and grows at a type-specific rate up to a maximum
+ * (config/hazardTypes.js).
  */
 import { HAZARD_TYPES } from '../config/hazardTypes.js';
-import { isBuildingAt } from './world.js';
+import { randomHazardOrigin } from './world.js';
+import { distanceField, nearestOpenCell, fieldDistance } from './navGrid.js';
 
-/** Place an inactive hazard of `type` at a random open point near the centre. */
+/** Place an inactive hazard of `type` at a random point (in a room, indoors). */
 export function createHazard(type, world, rng) {
   const cfg = HAZARD_TYPES[type] ?? HAZARD_TYPES.fire;
-  let x = 2, z = 3;
-  for (let i = 0; i < 50; i++) {
-    const hx = (rng()-0.5)*20, hz = (rng()-0.5)*20;
-    if (!isBuildingAt(world, hx, hz, 3)) { x = hx; z = hz; break; }
-  }
+  const origin = randomHazardOrigin(world, rng);
+  const field = distanceField(world.grid, [nearestOpenCell(world.grid, origin.x, origin.z)]);
   return {
     type,
-    x, z,
+    x: origin.x, z: origin.z,
+    room: origin.room,
+    field,              // walking distance from the origin for every cell
     radius: 0,
     targetRadius: cfg.targetRadius,
     growthRate: cfg.growthRate,
@@ -24,6 +28,11 @@ export function createHazard(type, world, rng) {
     active: false,
     triggeredAt: null,
   };
+}
+
+/** Walking distance from the hazard origin to (x, z). */
+export function hazardDistance(world, hazard, x, z) {
+  return fieldDistance(world.grid, hazard.field, x, z);
 }
 
 export function activateHazard(hazard, time) {
