@@ -1,5 +1,5 @@
-/** Setup screen: preset cards, hazard picker, parameter sliders, seed and launch. */
-import { PRESETS } from '../config/presets.js';
+/** Setup screen: layout tabs and cards, hazard picker, parameter sliders, seed and launch. */
+import { LAYOUTS, LAYOUT_KINDS } from '../config/layouts/index.js';
 import { HAZARD_TYPES } from '../config/hazardTypes.js';
 import { drawPreview } from '../render/preview.js';
 import { randomSeed, parseSeed } from '../sim/random.js';
@@ -8,7 +8,7 @@ import { $ } from '../utils/dom.js';
 
 /** Current setup selections. */
 export const setup = {
-  preset: PRESETS[0],
+  preset: LAYOUTS[0],
   hazardType: 'fire',
   agentCount: 60,
   panicLevel: 3,
@@ -30,20 +30,23 @@ export function setSeed(seed) {
 
 function refreshPreviews() {
   const theme = currentTheme();
-  document.querySelectorAll('.preset-preview canvas').forEach((cvs, i) => {
-    drawPreview(cvs, PRESETS[i], setup.exitCount, theme);
+  document.querySelectorAll('.preset-card').forEach(card => {
+    const layout = LAYOUTS.find(l => l.id === card.dataset.id);
+    drawPreview(card.querySelector('canvas'), layout, setup.exitCount, theme);
   });
   refreshSummary();
 }
+
+const exitTotal = layout => (layout.kind === 'interior' ? layout.exits.length : layout.defaultExits.length);
 
 /** One-line summary of the current choices next to the Run button. */
 function refreshSummary() {
   const el = $('setup-summary');
   if (!el) return;
-  const exits = Math.min(setup.exitCount, setup.preset.defaultExits.length);
+  const exits = Math.min(setup.exitCount, exitTotal(setup.preset));
   const delay = setup.hazardDelay > 0 ? `auto-hazard after ${setup.hazardDelay} s` : 'manual hazard trigger';
   el.innerHTML = `<strong>${setup.preset.name}</strong> · ${HAZARD_TYPES[setup.hazardType].label} · ` +
-    `${setup.agentCount} occupants · panic ${setup.panicLevel} · ${exits} exit${exits === 1 ? '' : 's'} · ${delay}`;
+    `${setup.agentCount} occupants · panic ${setup.panicLevel} · ${exits} of ${exitTotal(setup.preset)} exits open · ${delay}`;
 }
 
 /**
@@ -78,24 +81,36 @@ function radioGroup(items, isSelected, onSelect) {
   });
 }
 
-function buildPresetCards() {
+/** Show the layout cards for one kind ('interior' or 'site'). */
+function showLayoutCards(kind) {
   const grid = $('preset-grid');
-  const cards = PRESETS.map(p => {
+  grid.innerHTML = '';
+  document.querySelectorAll('#layout-tabs [role=tab]').forEach(tab => {
+    const on = tab.dataset.kind === kind;
+    tab.setAttribute('aria-selected', String(on));
+    tab.tabIndex = on ? 0 : -1;
+  });
+  const layouts = LAYOUT_KINDS[kind].layouts;
+  if (setup.preset.kind !== kind) setup.preset = layouts[0];
+
+  const cards = layouts.map(p => {
     const card = document.createElement('div');
     card.className = 'preset-card' + (p === setup.preset ? ' selected' : '');
     card.dataset.id = p.id;
     card.setAttribute('aria-label', `${p.name}: ${p.desc}`);
 
     const tags = p.tags.map(t => `<div class="preset-tag">${t}</div>`).join('');
+    const size = p.kind === 'interior' ? `${p.width} × ${p.depth} m · ${p.rooms.length} areas · ${p.exits.length} exits` : `60 × 60 m site · ${p.defaultExits.length} exits`;
     card.innerHTML = `
       <div class="preset-name">${p.name}</div>
       <div class="preset-desc">${p.desc}</div>
+      <div class="preset-meta">${size}</div>
       <div class="preset-tags">${tags}</div>
     `;
     const pv = document.createElement('div');
     pv.className = 'preset-preview';
     const cvs = document.createElement('canvas');
-    cvs.width = 440; cvs.height = 180;
+    cvs.width = 440; cvs.height = 220;
     cvs.setAttribute('aria-hidden', 'true');
     pv.appendChild(cvs);
     card.insertBefore(pv, card.querySelector('.preset-tags'));
@@ -103,8 +118,23 @@ function buildPresetCards() {
     return card;
   });
   radioGroup(cards, c => c.dataset.id === setup.preset.id, c => {
-    setup.preset = PRESETS.find(p => p.id === c.dataset.id);
+    setup.preset = LAYOUTS.find(p => p.id === c.dataset.id);
     refreshPreviews();
+  });
+  refreshPreviews();
+}
+
+function bindLayoutTabs() {
+  const tabs = [...document.querySelectorAll('#layout-tabs [role=tab]')];
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => showLayoutCards(tab.dataset.kind));
+    tab.addEventListener('keydown', e => {
+      const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!dir) return;
+      const next = tabs[(i + dir + tabs.length) % tabs.length];
+      next.focus();
+      showLayoutCards(next.dataset.kind);
+    });
   });
 }
 
@@ -124,8 +154,8 @@ function hookSlider(id, lblId, key) {
 
 /** Build the setup screen and wire its inputs. `onLaunch` runs when the user launches. */
 export function initSetupScreen(onLaunch) {
-  buildPresetCards();
-  refreshPreviews();
+  bindLayoutTabs();
+  showLayoutCards(setup.preset.kind);
   bindHazardOptions();
 
   hookSlider('sl-agents', 'lbl-agents', 'agentCount');
