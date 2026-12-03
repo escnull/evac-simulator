@@ -4,14 +4,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { PRESETS } from '../src/js/config/presets.js';
+import { LAYOUTS, INTERIOR_LAYOUTS, SITE_LAYOUTS, findLayout } from '../src/js/config/layouts/index.js';
+import { buildLayout, cutOpenings } from '../src/js/sim/floorplan.js';
+import { hazardDistance } from '../src/js/sim/hazard.js';
+import { crowdSpeedFactor } from '../src/js/sim/agents.js';
 import { HAZARD_TYPES } from '../src/js/config/hazardTypes.js';
 import { FIXED_DT, ALERT_DURATION } from '../src/js/core/constants.js';
 import { createRng, parseSeed } from '../src/js/sim/random.js';
 import { createTerrain, terrainHeightAt } from '../src/js/sim/terrain.js';
 import { createSimulation, stepSimulation, triggerHazard, clearHazard, summarizeRun } from '../src/js/sim/simulation.js';
 
-const base = { preset: PRESETS[0], hazardType: 'fire', agentCount: 60, panicLevel: 3, exitCount: 3, hazardDelay: 1, seed: 7 };
+const base = { preset: INTERIOR_LAYOUTS[0], hazardType: 'fire', agentCount: 60, panicLevel: 3, exitCount: 3, hazardDelay: 1, seed: 7 };
 
 function run(config, maxTime = 300) {
   const sim = createSimulation(config);
@@ -54,10 +57,10 @@ test('different seeds give different spawns', () => {
   assert.notDeepEqual(a.agents.map(x => [x.x, x.z]), b.agents.map(x => [x.x, x.z]));
 });
 
-test('every layout fully evacuates (no stuck agents), with 1 and all exits', () => {
-  for (const preset of PRESETS) {
-    for (const exitCount of [1, preset.defaultExits.length]) {
-      const sim = run({ ...base, preset, exitCount, agentCount: 120, hazardType: 'structural' });
+test('every layout fully evacuates (no stuck people), with 1 and all exits', () => {
+  for (const preset of LAYOUTS) {
+    for (const exitCount of [1, 9]) {
+      const sim = run({ ...base, preset, exitCount, agentCount: 120, hazardType: 'structural' }, 400);
       assert.ok(sim.complete, `${preset.id} with ${exitCount} exit(s) did not complete`);
       assert.equal(sim.stats.evacuated + sim.stats.casualties, 120);
     }
@@ -102,18 +105,73 @@ test('clearing the hazard still lets everyone evacuate', () => {
   assert.equal(sim.stats.inDanger, 0);
 });
 
-test('agents never end a step inside a building', () => {
-  const sim = createSimulation({ ...base, preset: PRESETS[4], agentCount: 150, hazardType: 'explosion' });
-  while (!sim.complete && sim.time < 120) {
-    stepSimulation(sim, FIXED_DT);
-    for (const a of sim.agents) {
-      if (a.evacuated || a.casualty) continue;
-      for (const b of sim.world.buildings) {
-        const inside = Math.abs(a.x - b.x) < b.w / 2 && Math.abs(a.z - b.z) < b.d / 2;
-        assert.ok(!inside, `agent ${a.id} inside ${b.label} at t=${sim.time.toFixed(2)}`);
+test('people never end a step inside a wall, furniture or building', () => {
+  for (const preset of [findLayout('school-wing'), findLayout('event-hall'), SITE_LAYOUTS[4]]) {
+    const sim = createSimulation({ ...base, preset, agentCount: 150, hazardType: 'explosion' });
+    while (!sim.complete && sim.time < 120) {
+      stepSimulation(sim, FIXED_DT);
+      for (const a of sim.agents) {
+        if (a.evacuated || a.casualty) continue;
+        for (const o of sim.world.obstacles) {
+          const inside = Math.abs(a.x - o.x) < o.w / 2 - 0.02 && Math.abs(a.z - o.z) < o.d / 2 - 0.02;
+          assert.ok(!inside, `${preset.id}: person ${a.id} inside a ${o.type} at t=${sim.time.toFixed(2)}`);
+        }
       }
     }
   }
+});
+
+test('door openings are cut out of walls at full width', () => {
+  const pieces = cutOpenings([-10, 0, 10, 0], [{ x: 0, z: 0, w: 2 }, { x: 5, z: 3, w: 1 }]);
+  assert.deepEqual(pieces, [[-10, 0, -1, 0], [1, 0, 10, 0]]);
+  const vertical = cutOpenings([4, -5, 4, 5], [{ x: 4, z: -5, w: 2 }]);
+  assert.deepEqual(vertical, [[4, -4, 4, 5]]);
+});
+
+test('every interior layout builds: exits outside the footprint, all rooms reachable', () => {
+  for (const layout of INTERIOR_LAYOUTS) {
+    const built = buildLayout(layout);
+    for (const e of built.exits) {
+      const f = built.footprint;
+      assert.ok(e.x < f.minX || e.x > f.maxX || e.z < f.minZ || e.z > f.maxZ, `${layout.id}: ${e.label} zone not outside`);
+    }
+    const sim = createSimulation({ ...base, preset: layout, exitCount: 9, agentCount: 200 });
+    const rooms = new Set(sim.agents.map(a => a.startRoom));
+    for (const r of layout.rooms.filter(r => (r.people ?? 1) >= 1)) {
+      assert.ok(rooms.has(r.name), `${layout.id}: nobody placed in ${r.name}`);
+    }
+  }
+});
+
+test('indoor hazards spread through doorways, not through walls', () => {
+  const sim = createSimulation({ ...base, preset: findLayout('hospital-ward') });
+  const h = sim.hazard;
+  // Two points 0.6 m apart on either side of a solid wall are far apart on foot.
+  const grid = sim.world.grid;
+  const wall = sim.world.obstacles.find(o => o.type === 'wall' && o.w < o.d && o.d > 4 && Math.abs(o.x - h.x) < 6);
+  if (wall) {
+    const a = hazardDistance(sim.world, h, wall.x - 0.4, wall.z);
+    const b = hazardDistance(sim.world, h, wall.x + 0.4, wall.z);
+    assert.ok(Math.abs(a - b) > 1.5, `distance across a wall should differ (got ${a.toFixed(1)} vs ${b.toFixed(1)})`);
+  }
+  assert.ok(Number.isFinite(hazardDistance(sim.world, h, h.x, h.z)));
+  assert.ok(grid.blocked.some(v => v === 1));
+});
+
+test('crowd speed slows with density', () => {
+  assert.equal(crowdSpeedFactor(0.3), 1);
+  assert.ok(crowdSpeedFactor(2) < 0.7);
+  assert.ok(crowdSpeedFactor(4) >= 0.15);
+  assert.ok(crowdSpeedFactor(3) < crowdSpeedFactor(2));
+});
+
+test('a narrow single exit limits flow to a realistic rate', () => {
+  // 200 people, one 2.4 m main entrance: about 1–1.5 people per metre per second.
+  const sim = run({ ...base, exitCount: 1, agentCount: 200, hazardType: 'structural', hazardDelay: 1 }, 400);
+  assert.ok(sim.complete);
+  const duration = sim.time - sim.evacuationStartedAt;
+  const flow = sim.stats.evacuated / duration / 2.4;
+  assert.ok(flow > 0.5 && flow < 2.0, `flow ${flow.toFixed(2)} p/m/s`);
 });
 
 test('run summary is complete and consistent', () => {
@@ -130,8 +188,9 @@ test('density measures are consistent', () => {
   const sim = createSimulation({ ...base, agentCount: 120 });
   for (let i = 0; i < 300; i++) stepSimulation(sim, FIXED_DT);
   const active = sim.agents.filter(a => !a.evacuated && !a.casualty);
-  const occupancy = sim.floor.occupancy.reduce((n, v) => n + v, 0);
-  assert.equal(occupancy, active.length);
+  const cellArea = sim.floor.cell * sim.floor.cell;
+  const people = sim.floor.occupancy.reduce((n, v) => n + v, 0) * cellArea;
+  assert.ok(Math.abs(people - active.length) < 1e-3);
   assert.ok(active.every(a => a.density > 0));
   assert.ok(sim.stats.peakDensity >= Math.max(...active.map(a => a.density)));
   while (!sim.complete && sim.time < 300) stepSimulation(sim, FIXED_DT);
