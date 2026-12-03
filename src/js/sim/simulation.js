@@ -18,7 +18,7 @@ import { createFloorFields, updateFloorFields } from './density.js';
 
 /**
  * @param {object} config
- * @param {object} config.preset       layout from config/presets.js
+ * @param {object} config.preset       layout from config/layouts
  * @param {string} config.hazardType   key of HAZARD_TYPES
  * @param {number} config.agentCount
  * @param {number} config.panicLevel   1–5
@@ -44,7 +44,7 @@ export function createSimulation(config) {
     nextReplanAt: null,
     lastReplanRadius: 0,
     stats: { waiting: agents.length, moving: 0, evacuated: 0, inDanger: 0, casualties: 0, peakDensity: 0 },
-    floor: createFloorFields(),
+    floor: createFloorFields(world.bounds, world.scale.floorCell),
     timeline: [],
     nextSampleAt: 0,
     events: [],
@@ -53,7 +53,7 @@ export function createSimulation(config) {
 
   const typeName = config.hazardType.toUpperCase();
   sim.emit(`Simulation loaded: ${config.preset.name} (seed ${config.seed})`);
-  sim.emit(`${agents.length} agents spawned (panic level ${config.panicLevel})`);
+  sim.emit(`${agents.length} people placed (panic level ${config.panicLevel})`);
   sim.emit(`${world.exits.length} exit zones active`, 'good');
   sim.emit(`Hazard type: ${typeName} — awaiting trigger`, 'warn');
   if (sim.hazardAutoAt !== null) sim.emit(`Auto-hazard in ${config.hazardDelay}s`, 'warn');
@@ -105,8 +105,9 @@ export function triggerHazard(sim) {
     sim.alertEndsAt = sim.time + ALERT_DURATION;
   }
   const h = sim.hazard;
-  sim.emit(`⚠ ${h.type.toUpperCase()} TRIGGERED at (${h.x.toFixed(1)}, ${h.z.toFixed(1)})`, 'danger');
-  if (sim.phase === 'alert') sim.emit('Agents receiving evacuation signal…', 'warn');
+  const where = h.room ? `in ${h.room}` : `at (${h.x.toFixed(1)}, ${h.z.toFixed(1)})`;
+  sim.emit(`⚠ ${h.type.toUpperCase()} started ${where}`, 'danger');
+  if (sim.phase === 'alert') sim.emit('Alarm raised — evacuation order in progress…', 'warn');
   replan(sim);
 }
 
@@ -134,6 +135,7 @@ export function summarizeRun(sim) {
     format: 'evac-sim-run/1',
     generatedAt: new Date().toISOString(),
     config: {
+      layoutKind: sim.world.kind,
       presetId: config.preset.id,
       presetName: config.preset.name,
       hazardType: config.hazardType,
@@ -146,6 +148,7 @@ export function summarizeRun(sim) {
     outcome: {
       complete: sim.complete,
       simulatedTime: round(sim.time),
+      hazardOrigin: { x: round(hazard.x), z: round(hazard.z), room: hazard.room },
       hazardTriggeredAt: hazard.triggeredAt === null ? null : round(hazard.triggeredAt),
       evacuationStartedAt: sim.evacuationStartedAt === null ? null : round(sim.evacuationStartedAt),
       evacuated: stats.evacuated,
@@ -154,7 +157,7 @@ export function summarizeRun(sim) {
       survivalRate: round(stats.evacuated / total, 4),
       peakLocalDensity: round(stats.peakDensity),
     },
-    exits: world.exits.map(e => ({ id: e.id, x: e.x, z: e.z, evacuated: e.evacuated })),
+    exits: world.exits.map(e => ({ id: e.id, label: e.label, x: e.x, z: e.z, evacuated: e.evacuated })),
     timeline: sim.timeline,
   };
 }
@@ -187,7 +190,7 @@ function sampleTimeline(sim) {
 /** Rebuild routes now, accounting for the hazard if it's active. */
 function replan(sim) {
   const h = sim.hazard;
-  rebuildRouteFields(sim.world, h.active ? { x: h.x, z: h.z, radius: h.radius } : null);
+  rebuildRouteFields(sim.world, h.active ? { field: h.field, radius: h.radius } : null);
   retargetAgents(sim);
   sim.lastReplanRadius = h.active ? h.radius : 0;
   sim.nextReplanAt = h.active ? sim.time + REPLAN_INTERVAL : null;
