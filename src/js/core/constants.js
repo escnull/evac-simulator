@@ -1,10 +1,36 @@
 /** World, simulation and rendering constants shared across modules. */
 
-/** Side length of the square world, in world units (centred on the origin). */
+/** Side length of the square world used by outdoor sites, in metres (centred on the origin). */
 export const WORLD_SIZE = 60;
 
-/** Agents are kept this far inside the world edge. */
-export const WORLD_MARGIN = 1;
+/**
+ * Scale settings per layout kind. Interiors use a finer navigation grid and
+ * smaller personal space so people fit through ~1 m doorways and queue at them.
+ *
+ *   navCell        navigation grid cell size (m)
+ *   navMargin      clearance kept from walls/obstacles when routing (m)
+ *   agentRadius    body radius used for collisions with walls (m)
+ *   exitRadius     reaching this close to an exit zone counts as evacuated (m)
+ *   separation     people closer than this push apart (m)
+ *   separationK    strength of that push
+ *   densityRadius  radius used for each person's local density (m)
+ *   floorCell      heatmap / floor-statistics cell size (m)
+ *   edgeMargin     how far inside the world edge people are kept (m)
+ *   speedFactor    multiplier on walking speed
+ */
+export const SCALES = {
+  site: {
+    navCell: 0.5, navMargin: 0.6, agentRadius: 0.35, exitRadius: 2.5,
+    separation: 1.4, separationK: 0.35, densityRadius: 1.4, floorCell: 1,
+    edgeMargin: 1, speedFactor: 1,
+  },
+  interior: {
+    navCell: 0.25, navMargin: 0.3, agentRadius: 0.25, exitRadius: 1.3,
+    separation: 0.75, separationK: 0.2, densityRadius: 1.0, floorCell: 0.5,
+    edgeMargin: 0.5, speedFactor: 0.75,
+  },
+};
+
 
 /** Terrain plane subdivisions per side (the height grid has TERRAIN_GRID + 1 samples per side). */
 export const TERRAIN_GRID = 80;
@@ -21,20 +47,10 @@ export const MAX_FRAME_TIME = 0.1;
 /** Simulated seconds between a hazard being triggered and the evacuation order. */
 export const ALERT_DURATION = 0.8;
 
-/** Navigation grid cell size in world units. */
-export const NAV_CELL = 0.5;
 
-/** Clearance kept between building walls and the navigable area. */
-export const NAV_MARGIN = 0.6;
 
-/** Agent collision radius against buildings. */
-export const AGENT_RADIUS = 0.35;
 
-/** Agents within this distance of an exit centre are evacuated. */
-export const EXIT_RADIUS = 2.5;
 
-/** Agents within this distance of each other push apart. */
-export const SEPARATION_DIST = 1.4;
 
 /**
  * Casualty rate per simulated second, per panic level, at the hazard centre
@@ -47,7 +63,7 @@ export const CASUALTY_RATE = 0.03;
 /** Simulated seconds between rebuilding hazard-aware route fields while a hazard grows. */
 export const REPLAN_INTERVAL = 1.0;
 
-/** Extra cost factor for routing through (or near) an active hazard. */
+/** Extra cost factor for routing through (or near) the hazard zone. */
 export const HAZARD_ROUTE_PENALTY = 8;
 
 /** Simulated seconds between timeline samples (used for results export). */
