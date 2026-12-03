@@ -1,6 +1,6 @@
 # EVAC SIM — Emergency Evacuation Simulator
 
-A browser-based 3D crowd evacuation simulator. Pick a site layout, a hazard type and a few parameters. Then watch simulated occupants react, route around buildings and the hazard, and head for the exits.
+A browser-based 3D crowd evacuation simulator. Pick a building interior (or an outdoor site), a hazard and a few crowd parameters. Then watch occupants leave their rooms, queue at doorways, avoid the spreading hazard and head for the exits.
 
 EVAC SIM is a **rule-based, deterministic simulation** with a real-time 3D view. Its core runs headless, every run can be reproduced from a seed, and results can be exported as JSON. This makes it the foundation for a planned **predictive, machine-learning-assisted evacuation simulator** (see [Roadmap](#roadmap)). No AI or ML features are implemented yet.
 
@@ -24,17 +24,28 @@ EVAC SIM is a **rule-based, deterministic simulation** with a real-time 3D view.
 
 ## Purpose
 
-EVAC SIM is for exploring how site layout, exit availability and hazard type affect an evacuation. It runs as a visual "what-if" sandbox in the browser, with no installation needed for end users. The longer-term goal is to generate datasets from many simulated runs, then train models that predict outcomes before or during a run. Outcomes of interest include clearance time, casualties and exit usage.
+EVAC SIM is for exploring how a building's layout, its open exits and the type of hazard affect an evacuation. It runs as a visual "what-if" sandbox in the browser, with no installation needed for end users. The longer-term goal is to generate datasets from many simulated runs, then train models that predict outcomes before or during a run. Outcomes of interest include clearance time, casualties and exit usage.
 
 ## Features
 
 **Setup screen**
-- Six structure layouts: Office Complex, School Campus, Hospital, Industrial Warehouse, Stadium / Arena and Hotel / High-rise. Each card has a live blueprint preview.
+- **Building interiors** (the main mode), each a single floor with walls, doors, named rooms, furniture and several exit doors:
+
+  | Layout | Size | Highlights |
+  |---|---|---|
+  | Office Floor | 36 × 24 m | open-plan desks, three meeting rooms, kitchen, conference room, lobby |
+  | School Wing | 48 × 20 m | six classrooms with desk rows along a long corridor, lobby, library |
+  | Hospital Ward | 40 × 22 m | twelve two-bed patient rooms, nurses' station, supplies, staff room |
+  | Retail Store | 40 × 30 m | eight shelving aisles, checkouts, stockroom |
+  | Event Hall | 34 × 26 m | banquet tables, stage, kitchen, washrooms |
+
+- **Outdoor sites** (six 60 × 60 m sites where people evacuate from the grounds between buildings): Office Campus, School Campus, Hospital Campus, Warehouse Yard, Stadium Grounds and Hotel Towers.
+- Each layout card shows a live plan preview, its size, number of areas and exits.
 - Five hazard types: Fire, Gas Leak, Flood, Structural and Explosion.
 - Parameters:
   - **Occupants:** 20–200 agents
   - **Panic level:** 1–5; faster movement and reactions, higher casualty risk
-  - **Exit count:** 1–6, capped by the layout
+  - **Exits:** how many of the layout's exits are open, in priority order (main entrance first)
   - **Hazard delay:** 0–30 s; the hazard auto-triggers after this much simulated time
 - **Random seed.** The same seed and settings reproduce the same starting state and, for automatic hazards, the same run.
 - **Light and dark themes.** The theme follows your system setting until you pick one, and your choice is remembered.
@@ -49,7 +60,8 @@ EVAC SIM is for exploring how site layout, exit availability and hazard type aff
 - **People are drawn as walking human figures.** Each has a head, torso, and arms and legs that swing as they walk. Figures face their direction of travel, and casualties lie down. All figures are GPU-instanced, so 200 people render quickly.
 - **Colour people by** state, local crowd density (people/m²) or walking speed.
 - **Floor overlay** shows live crowd density or accumulated usage (person-seconds) as a smoothed heatmap. The legend shows the scale.
-- Building name labels and numbered exit signs, which can be turned off.
+- Room name labels (interiors) or building labels (sites) and named exit signs, which can be turned off.
+- The hazard is drawn as a tinted zone on the floor that visibly spreads through doorways and along corridors, with embers or gas puffs and a flickering light at its origin.
 - Camera:
   - mouse: drag to orbit, right-drag or Shift-drag to pan, scroll to zoom
   - touch: drag to orbit, pinch to zoom and pan
@@ -96,18 +108,22 @@ evac-simulator/
 │   └── js/
 │       ├── main.js              # Entry point
 │       ├── config/
-│       │   ├── presets.js       # Structure layouts (buildings + candidate exits)
+│       │   ├── layouts/
+│       │   │   ├── interiors.js # Building floor plans: walls, doors, rooms, furniture, exits
+│       │   │   ├── sites.js     # Outdoor sites: building blocks and exit zones
+│       │   │   └── index.js     # All layouts, grouped by kind
 │       │   ├── hazardTypes.js   # Per-hazard growth, radius, colours, particles
 │       │   └── themes.js        # 3D, minimap and preview colours per theme
 │       ├── core/
-│       │   ├── constants.js     # World, timing and behaviour constants
+│       │   ├── constants.js     # Per-mode scales, timing and behaviour constants
 │       │   └── app.js           # Run lifecycle, fixed-timestep loop, wiring
 │       ├── sim/                 # Pure simulation (no Three.js, no DOM; runs in Node)
 │       │   ├── simulation.js    # Create / step a run, hazard control, results summary
 │       │   ├── agents.js        # Spawning and per-step agent behaviour
 │       │   ├── hazard.js        # Hazard placement and growth
-│       │   ├── navGrid.js       # Navigation grid and Dijkstra route fields
-│       │   ├── world.js         # Buildings, exits, spatial queries, collisions
+│       │   ├── floorplan.js     # Layout → walls with door openings, obstacles, rooms, exit zones
+│       │   ├── navGrid.js       # Navigation grid and Dijkstra distance fields (routes, hazard)
+│       │   ├── world.js         # World for one run: scale, obstacles, spawning, collisions
 │       │   ├── density.js       # Local crowd density and floor occupancy/usage grids
 │       │   ├── terrain.js       # Terrain height function and O(1) lookup
 │       │   └── random.js        # Seeded random number generator
@@ -116,11 +132,13 @@ evac-simulator/
 │       │   ├── sceneView.js     # Scene built from sim state; per-frame sync; disposal
 │       │   ├── humanoid.js      # Instanced walking human figures
 │       │   ├── heatmap.js       # Floor density / usage overlay
-│       │   ├── labels.js        # Building labels and exit signs
+│       │   ├── hazardOverlay.js # Spreading hazard zone drawn on the floor
+│       │   ├── planDrawing.js   # 2D floor plans for the minimap and setup previews
+│       │   ├── labels.js        # Room/building labels and exit signs
 │       │   ├── minimap.js       # Overhead 2D minimap
-│       │   └── preview.js       # Setup-screen blueprint previews
+│       │   └── preview.js       # Setup-screen plan previews
 │       ├── ui/
-│       │   ├── setup.js         # Setup screen inputs and seed
+│       │   ├── setup.js         # Setup screen: layout tabs, inputs and seed
 │       │   ├── hud.js           # Sidebar stats, overlays, status bar, results dialog
 │       │   ├── display.js       # Display options and legend
 │       │   ├── controls.js      # Playback bar, app bar and keyboard shortcuts
@@ -178,9 +196,11 @@ npm test
 This runs the headless test suite in `test/` with Node's built-in runner. The suite checks:
 - determinism: the same seed gives the same run
 - that every layout fully evacuates, with one exit and with all exits
-- every hazard type
+- every hazard type, and that hazards spread through doorways rather than walls
+- that door openings keep their full width, every room is reachable, and exits sit outside
+- that a single exit door limits flow to a realistic rate, and that speed falls with crowd density
 - sim-time hazard timing and hazard clearing
-- that agents never end a step inside a building
+- that people never end a step inside a wall, furniture or building
 - the density measures
 - the exported summary
 
@@ -211,48 +231,65 @@ The site is fully static. On Vercel, use these settings:
 
 ### World
 
-- The world is a 60 × 60 unit square. A **layout** is a set of axis-aligned building footprints and an ordered list of candidate exits; the exit-count slider uses the first *N*.
-- **Terrain** is flat across the site and rolls gently toward the world edges. It is a deterministic sum-of-sines surface sampled to an 81 × 81 grid. It is purely visual: agents move on a flat 2D plane.
-- A **navigation grid** of 0.5-unit cells marks building footprints (plus a 0.6-unit clearance) and the world edge as blocked.
+- A **layout** describes either a building interior or an outdoor site (`src/js/config/layouts/`).
+  - **Interiors** list interior walls as line segments, doors as openings cut into them, exit doors in the outer wall, named rooms and furniture. `sim/floorplan.js` adds the outer walls, cuts every door opening at its full clear width, and turns walls and furniture into box obstacles. Each exit zone sits just outside its door, and a 5 m strip of open ground surrounds the building.
+  - **Sites** list building blocks on a 60 × 60 m plot and the exit zones around it.
+- Units are metres. Each mode has its own scale settings (`SCALES` in `core/constants.js`):
+
+  | Setting | Interiors | Sites |
+  |---|---|---|
+  | Navigation cell | 0.25 m | 0.5 m |
+  | Clearance from obstacles | 0.3 m | 0.6 m |
+  | Body radius | 0.25 m | 0.35 m |
+  | Exit zone radius | 1.3 m | 2.5 m |
+  | Personal space | 0.75 m | 1.4 m |
+
+- **Terrain:** interiors are level. Sites roll gently toward the edges (visual only; people move on a flat 2D plane).
+- A **navigation grid** over the whole world marks obstacles (plus the clearance) and the world edge as blocked.
 
 ### Routing
 
-- For each exit, a Dijkstra search over the navigation grid gives every open cell its walking distance to that exit. This is called a **route field**.
-- Each agent targets the exit with the shortest route and steps toward its lowest-distance neighbour cell. Agents walk around buildings and can't get trapped in dead ends.
-- While a hazard is active, route fields are rebuilt about once per simulated second as it grows. Cells within 1.3× the hazard radius get a penalty, so routes bend away from it and agents may switch to a safer exit.
+- For each open exit, a Dijkstra search over the navigation grid gives every open cell its walking distance to that exit. This is called a **route field**.
+- Each person targets the exit with the shortest route and steps toward the lowest-distance neighbouring cell. They walk around walls and furniture, through doors, and can't get trapped in dead ends.
+- While the hazard is active, route fields are rebuilt about once per simulated second as it spreads. Cells near the hazard zone cost more to cross, so routes bend away from it, and people may switch to a safer exit.
 
 ### Agents
 
-Each step, an active agent:
+Indoors, people start inside rooms, spread in proportion to each room's floor area and its expected occupancy. On sites, they start on open ground. Each step, an active person:
 
-1. **Hazard exposure.** Inside the hazard radius it is *in danger* and may become a casualty. The probability per second is `0.03 × panic level × depth`, where depth runs from 0 at the edge to 1 at the centre.
-2. **Reaction.** It waits for the evacuation order plus its own reaction delay, which is random and shorter at higher panic. Agents already in danger react immediately.
-3. **Arrival.** Within 2.5 units of any exit centre, it is evacuated.
-4. **Movement.** The route direction is combined with separation from agents within 1.4 units (using a spatial hash) and local repulsion from the hazard. Velocity is smoothed. Agents in danger move 40% faster.
-5. **Collision.** It is pushed out of any building footprint and kept inside the world.
+1. **Hazard exposure.** Inside the hazard zone they are *in danger* and may become a casualty. The probability per second is `0.03 × panic level × depth`, where depth runs from 0 at the zone's edge to 1 at its origin.
+2. **Reaction.** They wait for the evacuation order plus their own reaction delay, which is random and shorter at higher panic. Anyone already in danger reacts immediately.
+3. **Arrival.** Within the exit zone radius of any open exit, they are evacuated.
+4. **Movement.** The route direction is combined with separation from nearby people and a push away from the hazard (along the way it spreads, never through walls). **Walking speed falls with crowd density**, following the SFPE engineering relation *S = k(1 − 0.266·D)*. People in danger move 40% faster.
+5. **Collisions.** They are pushed out of walls, furniture and buildings, and overlapping bodies are pushed apart, so people can't pass through each other.
+6. **Jams.** Anyone who has barely moved for over a second starts shuffling sideways (seeded random). This breaks up the "arching" that forms when a crowd pushes into a narrow doorway.
+
+Together, these make doorways act as bottlenecks. In the tests, 200 people leaving by one 2.4 m door flow at roughly 1 person per metre of door width per second, close to observed values.
 
 ### Crowd density
 
-- **Local density:** for each agent, the number of people within 1.4 m divided by that circle's area, in people/m². It's used to colour figures and for the peak-density statistic.
-- **Floor grids:** a 1 m grid records live occupancy and accumulated usage (person-seconds of movement per cell). The heatmap overlay blurs and colours these.
+- **Local density:** for each person, the number of people within 1 m (interiors) or 1.4 m (sites) divided by that circle's area, in people/m². It colours figures, slows walking speed and gives the peak-density statistic.
+- **Floor grids:** a 0.5 m (interiors) or 1 m (sites) grid records live occupancy and accumulated usage (person-seconds of movement per cell). The heatmap overlay blurs and colours these. The density colour scale tops out at 4 people/m² indoors and 2 people/m² outdoors.
 
 ### Hazards
 
-The hazard is a circular zone placed at a random open point near the centre. Once triggered, it grows to a type-specific maximum (`config/hazardTypes.js`):
+The hazard starts at a random point: inside a random room for interiors, or on open ground near the centre for sites. Once triggered, it **spreads through open space**. It covers every point whose walking distance from its origin, measured around walls and through doors, is less than its current spread radius. Indoors, smoke or fire therefore reaches a room only through its doorway, and it can follow a corridor or flow out of an exit door.
 
-| Type | Growth (units/s) | Max radius |
+The spread grows to a type-specific maximum (`config/hazardTypes.js`):
+
+| Type | Growth (m/s) | Maximum spread |
 |---|---|---|
-| Fire | 0.9 | 10 |
-| Gas Leak | 1.4 | 14 |
-| Flood | 0.6 | 12 |
-| Structural | 0.3 | 8 |
-| Explosion | 5.0 (starts at 0.5) | 16 |
+| Fire | 0.9 | 10 m |
+| Gas Leak | 1.4 | 14 m |
+| Flood | 0.6 | 12 m |
+| Structural | 0.3 | 8 m |
+| Explosion | 5.0 (starts at 0.5 m) | 16 m |
 
-Clearing the hazard removes it; agents keep evacuating along normal routes.
+Clearing the hazard removes it; people keep evacuating along normal routes.
 
 ### Rendering
 
-`render/sceneView.js` builds the Three.js scene from the simulation state once per run, and syncs it every frame. People are five instanced meshes: the body, two arms and two legs. Limbs pivot at the hip and shoulder, the walk cycle advances with the distance walked, and figures turn smoothly toward their direction of travel. All animation is render-only and never feeds back into the simulation. The renderer is reused between runs, and each run's geometries, materials and textures are released when it ends.
+`render/sceneView.js` builds the Three.js scene from the simulation state once per run, and syncs it every frame. Interiors get a floor with a 1 m grid, walls, furniture coloured by type, room labels, exit door thresholds and signs. The hazard zone is a canvas texture on the floor, coloured from the same walking-distance field the simulation uses, and the minimap draws that same texture. People are five instanced meshes: the body, two arms and two legs. Limbs pivot at the hip and shoulder, the walk cycle advances with the distance walked, and figures turn smoothly toward their direction of travel. All animation is render-only and never feeds back into the simulation. The renderer is reused between runs, and each run's geometries, materials and textures are released when it ends.
 
 ## Exported results
 
@@ -276,11 +313,12 @@ The timeline is sampled once per simulated second. A run with an automatic hazar
 
 ## Known limitations
 
-- **One hazard model for all types.** All hazard types use the same expanding circle; they differ only in parameters and visuals. Flooding does not follow terrain, gas does not drift, and structural collapse doesn't block paths.
-- **Single level.** Layouts are 2D footprints. Agents start outdoors between buildings, and building interiors, floors and stairwells are not modelled. Some preset tags, such as "multi-floor", describe the building type only.
-- **Exits have unlimited capacity.** There is no queueing or flow limit at exits; crowding only comes from agent separation.
-- **Simple casualty model.** It depends only on depth in the hazard zone and panic level. Slow-growing hazards rarely cause casualties, because agents react and leave the zone.
-- **Manual triggers aren't in the seed.** Replaying the same seed reproduces the start of a run. A manually triggered hazard depends on when you press the button.
+- **One floor only.** Interiors are single storeys, with no stairs or lifts; exits on stair cores are treated as leading straight outside.
+- **One spreading model for all hazards.** All types spread through open space the same way; they differ in speed, reach and visuals. Smoke does not fill rooms by volume, flooding does not follow floor level, and a structural collapse does not block paths.
+- **Doors are always open.** There are no closing doors or locked exits.
+- **Simple people.** Everyone follows the same rules with randomised speed and reaction time. There are no groups, staff guidance, mobility needs or exit familiarity.
+- **Simple casualty model.** It depends only on depth in the hazard zone and panic level.
+- **Manual triggers aren't in the seed.** Replaying the same seed reproduces the start of a run; a manually triggered hazard depends on when you press the button.
 - **CDN-hosted libraries.** Three.js (r128, an older release) and the fonts load from CDNs, so the app needs an internet connection.
 
 ## Roadmap
@@ -291,6 +329,7 @@ The timeline is sampled once per simulated second. A run with an automatic hazar
 - Grid-based routing (no stuck agents), hazard-aware rerouting, reaction delays.
 - Light/dark themes, touch controls, keyboard shortcuts, responsive layout, JSON export, automated tests.
 - Analysis-tool interface, walking human figures, density/speed colouring and floor density/usage heatmaps.
+- Building interiors: walls, doors, rooms, furniture and exit doors; hazards that spread through doorways; density-dependent walking speed, body collisions and doorway queues.
 
 **Next: data collection**
 - A batch runner (Node) that sweeps layouts, hazards and parameters and writes datasets (JSON/CSV).
@@ -302,7 +341,8 @@ The timeline is sampled once per simulated second. A run with an automatic hazar
 - Show predictions next to the live simulation, and compare predicted with simulated outcomes.
 
 **Later: richer scenarios**
-- Layout editor and custom exits.
-- Type-specific hazard behaviour, such as terrain-aware flooding, drifting gas and blocked paths after a collapse.
-- Exit capacity and queueing; heterogeneous agents (mobility, familiarity, groups); multi-floor buildings.
+- Floor-plan editor, and importing plans from images or CAD.
+- Multi-storey buildings with stairs.
+- Type-specific hazard behaviour (smoke filling rooms, blocked paths after a collapse), closing doors and locked exits.
+- Heterogeneous people: groups, mobility needs, staff guidance and exit familiarity.
 - Bundle Three.js locally and upgrade it to a current release.
