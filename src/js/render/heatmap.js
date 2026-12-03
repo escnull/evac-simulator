@@ -1,23 +1,26 @@
 /**
  * Floor heatmap overlay: live crowd density or accumulated usage, drawn as a
- * smoothed colour texture on a copy of the terrain surface.
+ * smoothed colour texture on a copy of the ground surface.
  */
 import { colormapRGB } from '../utils/colormap.js';
 
-/** People per m² mapped to the top of the colour scale in density mode. */
-export const DENSITY_SCALE_MAX = 2;
+/**
+ * People per m² mapped to the top of the colour scale in density mode.
+ * Indoors, around 4 p/m² is severe crowding; outdoor sites rarely pass 2.
+ */
+export const DENSITY_SCALE_MAX = { interior: 4, site: 2 };
 
-export function createHeatmap(terrainGeo, floor) {
-  const { cols } = floor;
+export function createHeatmap(groundGeo, floor, kind = 'interior') {
+  const { cols, rows } = floor;
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = cols;
+  canvas.width = cols; canvas.height = rows;
   const ctx = canvas.getContext('2d');
-  const image = ctx.createImageData(cols, cols);
+  const image = ctx.createImageData(cols, rows);
   const tex = new THREE.CanvasTexture(canvas);
   tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.LinearFilter;
 
-  const geo = terrainGeo.clone();
+  const geo = groundGeo.clone();
   const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
     map: tex, transparent: true, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
@@ -26,20 +29,20 @@ export function createHeatmap(terrainGeo, floor) {
   mesh.renderOrder = 1;
   mesh.visible = false;
 
-  const a = new Float32Array(cols * cols), b = new Float32Array(cols * cols);
+  const a = new Float32Array(cols * rows), b = new Float32Array(cols * rows);
   let lastMax = 0;
 
   /** Separable box blur (two passes ≈ Gaussian). */
   function blur(src, dst, tmp) {
     for (let pass = 0; pass < 2; pass++) {
-      for (let j = 0; j < cols; j++) for (let i = 0; i < cols; i++) {
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
         let s = 0, n = 0;
         for (let k = -1; k <= 1; k++) { const x = i + k; if (x >= 0 && x < cols) { s += src[j * cols + x]; n++; } }
         tmp[j * cols + i] = s / n;
       }
-      for (let j = 0; j < cols; j++) for (let i = 0; i < cols; i++) {
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
         let s = 0, n = 0;
-        for (let k = -1; k <= 1; k++) { const y = j + k; if (y >= 0 && y < cols) { s += tmp[y * cols + i]; n++; } }
+        for (let k = -1; k <= 1; k++) { const y = j + k; if (y >= 0 && y < rows) { s += tmp[y * cols + i]; n++; } }
         dst[j * cols + i] = s / n;
       }
       src = dst;
@@ -57,9 +60,8 @@ export function createHeatmap(terrainGeo, floor) {
     blur(src, a, b);
     let max;
     if (mode === 'density') {
-      // Blurring spreads each person over ~9 cells, so scale back to people/m² peaks.
-      for (let k = 0; k < a.length; k++) a[k] *= 2.2;
-      max = DENSITY_SCALE_MAX;
+      // Occupancy is already in people/m²; the blur averages it over ~2.5 cells.
+      max = DENSITY_SCALE_MAX[kind];
     } else {
       max = 0;
       for (let k = 0; k < a.length; k++) if (a[k] > max) max = a[k];
