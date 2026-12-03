@@ -1,49 +1,42 @@
-/** Top-down 2D minimap drawn on the HUD canvas. */
-import { WORLD_SIZE, MINIMAP_SIZE } from '../core/constants.js';
-import { HAZARD_TYPES, DEFAULT_MINIMAP_RGB } from '../config/hazardTypes.js';
+/** Overhead plan view drawn on the HUD canvas: layout, hazard zone and people. */
 import { agentState } from '../sim/agents.js';
+import { drawPlan, fitTransform } from './planDrawing.js';
 
-const SCALE = MINIMAP_SIZE / WORLD_SIZE;
-const toMM = v => (v + WORLD_SIZE / 2) * SCALE;
+let base = null; // cached static plan (redrawn when the run or theme changes)
 
-export function drawMinimap(canvas, sim, theme) {
-  const c = canvas.getContext('2d');
-  const t = theme.minimap;
+export function drawMinimap(canvas, sim, theme, hazardCanvas) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const world = sim.world;
+  const t = fitTransform(world.bounds, W, H, 3);
+  const c = theme.minimap;
 
-  c.fillStyle = t.bg;
-  c.fillRect(0, 0, MINIMAP_SIZE, MINIMAP_SIZE);
+  if (!base || base.sim !== sim || base.theme !== theme) {
+    const off = document.createElement('canvas');
+    off.width = W; off.height = H;
+    drawPlan(off.getContext('2d'), W, H, world, {
+      bg: c.bg, floor: c.floor, wall: c.wall, furniture: c.furniture, fill: c.building, stroke: c.buildingStroke, exit: c.exit,
+    }, { t, exitRadius: world.scale.exitRadius });
+    base = { sim, theme, canvas: off };
+  }
+  ctx.drawImage(base.canvas, 0, 0);
 
-  for (const b of sim.world.buildings) {
-    const x = toMM(b.x - b.w/2), z = toMM(b.z - b.d/2);
-    c.fillStyle = t.building;
-    c.fillRect(x, z, b.w * SCALE, b.d * SCALE);
-    c.strokeStyle = t.buildingStroke;
-    c.lineWidth = 0.5;
-    c.strokeRect(x, z, b.w * SCALE, b.d * SCALE);
+  // Hazard zone (the same texture the 3D view draws on the floor)
+  if (sim.hazard.active && hazardCanvas) {
+    const b = world.bounds;
+    ctx.globalAlpha = 0.85;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(hazardCanvas, t.x(b.minX), t.y(b.minZ), b.width * t.s, b.depth * t.s);
+    ctx.globalAlpha = 1;
   }
 
-  for (const ex of sim.world.exits) {
-    c.beginPath(); c.arc(toMM(ex.x), toMM(ex.z), 5, 0, Math.PI*2);
-    c.fillStyle = t.exitGlow; c.fill();
-    c.beginPath(); c.arc(toMM(ex.x), toMM(ex.z), 3, 0, Math.PI*2);
-    c.fillStyle = t.exit; c.fill();
-  }
-
-  const hz = sim.hazard;
-  if (hz.active) {
-    const rgb = HAZARD_TYPES[hz.type]?.minimapRGB ?? DEFAULT_MINIMAP_RGB;
-    c.beginPath();
-    c.arc(toMM(hz.x), toMM(hz.z), hz.radius * SCALE, 0, Math.PI*2);
-    c.fillStyle = `rgba(${rgb},0.25)`; c.fill();
-    c.strokeStyle = `rgba(${rgb},0.8)`; c.lineWidth = 1.5; c.stroke();
-  }
-
+  const r = Math.max(1.2, Math.min(2, world.scale.agentRadius * t.s * 1.4));
   for (const a of sim.agents) {
     const st = agentState(a);
     if (st === 'evacuated') continue;
-    c.beginPath();
-    c.arc(toMM(a.x), toMM(a.z), 1.5, 0, Math.PI*2);
-    c.fillStyle = t.agents[st];
-    c.fill();
+    ctx.beginPath();
+    ctx.arc(t.x(a.x), t.y(a.z), r, 0, Math.PI * 2);
+    ctx.fillStyle = c.agents[st];
+    ctx.fill();
   }
 }
