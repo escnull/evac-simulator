@@ -34,6 +34,7 @@
   --agent-casualty: #dc2626;
   --exit-zone: #16a34a;
   --building: #d5dae1;
+  --hazard-zone: rgb(255 45 45 / 0.45);
 
   color-scheme: light;
 }
@@ -69,6 +70,7 @@
   --agent-casualty: #ef4444;
   --exit-zone: #22c55e;
   --building: #3b424d;
+  --hazard-zone: rgb(255 45 45 / 0.55);
 
   color-scheme: dark;
 }
