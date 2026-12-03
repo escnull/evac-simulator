@@ -1,18 +1,20 @@
 /**
- * Structure layout presets.
+ * Outdoor site layouts (kind: 'site').
  *
- * Each preset describes a 2D site plan on a 60×60 world (centred on the origin):
- *   - buildings:    axis-aligned boxes (centre x/z, width w, depth d, height h)
- *                   that act as obstacles for agents.
- *   - defaultExits: candidate exit zones, in priority order. The "Exit Count"
+ * Each describes a 2D site plan on a 60×60 m world centred on the origin.
+ * People start outdoors between buildings and walk to exit zones.
+ *   - buildings:    axis-aligned blocks (centre x/z, width w, depth d, height h)
+ *                   that act as obstacles.
+ *   - defaultExits: candidate exit zones, in priority order. The "Exits"
  *                   slider uses the first N of these.
  */
-export const PRESETS = [
+export const SITE_LAYOUTS = [
   {
-    id: 'office',
-    name: 'Office Complex',
-    desc: 'Multi-wing corporate layout with corridors and a central atrium.',
-    tags: ['corridors', 'multi-floor', 'corporate'],
+    kind: 'site',
+    id: 'site-office',
+    name: 'Office Campus',
+    desc: 'Office wings around a central atrium; people evacuate from the grounds between buildings.',
+    tags: ['outdoor', 'corporate campus'],
     buildings: [
       {x:-10, z:-8,  w:10, d:4, h:8,  color:0x2f3a6e, label:'Wing A'},
       {x: 10, z:-8,  w:10, d:4, h:8,  color:0x2f3a6e, label:'Wing B'},
@@ -24,10 +26,11 @@ export const PRESETS = [
     defaultExits: [{x:-22,z:0},{x:22,z:0},{x:0,z:-24},{x:0,z:22}],
   },
   {
-    id: 'school',
+    kind: 'site',
+    id: 'site-school',
     name: 'School Campus',
-    desc: 'Open-plan school with classrooms, gym block, and multiple yard exits.',
-    tags: ['open plan', 'campus', 'education'],
+    desc: 'Classroom blocks and a gym around a central yard.',
+    tags: ['outdoor', 'campus'],
     buildings: [
       {x:-14, z:-6,  w:8,  d:4, h:4,  color:0x4a3a1e, label:'Classrooms A'},
       {x:  0, z:-6,  w:8,  d:4, h:4,  color:0x4a3a1e, label:'Classrooms B'},
@@ -39,10 +42,11 @@ export const PRESETS = [
     defaultExits: [{x:-24,z:8},{x:24,z:8},{x:0,z:-24},{x:-10,z:20},{x:10,z:20}],
   },
   {
-    id: 'hospital',
-    name: 'Hospital',
-    desc: 'Dense ward layout with narrow corridors and critical bottlenecks.',
-    tags: ['high density', 'corridors', 'critical'],
+    kind: 'site',
+    id: 'site-hospital',
+    name: 'Hospital Campus',
+    desc: 'Ward blocks packed closely, leaving narrow outdoor passages.',
+    tags: ['outdoor', 'medical campus'],
     buildings: [
       {x: -9, z:-10, w:6,  d:12, h:7,  color:0x1a3a4a, label:'Ward A'},
       {x:  9, z:-10, w:6,  d:12, h:7,  color:0x1a3a4a, label:'Ward B'},
@@ -54,10 +58,11 @@ export const PRESETS = [
     defaultExits: [{x:-24,z:-10},{x:24,z:-10},{x:0,z:-24},{x:0,z:22}],
   },
   {
-    id: 'warehouse',
-    name: 'Industrial Warehouse',
-    desc: 'Large open warehouse with racking clusters and limited exits.',
-    tags: ['industrial', 'open', 'bottlenecks'],
+    kind: 'site',
+    id: 'site-warehouse',
+    name: 'Warehouse Yard',
+    desc: 'Warehouse blocks and racking with few ways out.',
+    tags: ['outdoor', 'industrial'],
     buildings: [
       {x:-12, z:-8,  w:5,  d:8,  h:9,  color:0x3a3a2a, label:'Rack A'},
       {x: -2, z:-8,  w:5,  d:8,  h:9,  color:0x3a3a2a, label:'Rack B'},
@@ -69,10 +74,11 @@ export const PRESETS = [
     defaultExits: [{x:-24,z:0},{x:24,z:0},{x:0,z:22}],
   },
   {
-    id: 'stadium',
-    name: 'Stadium / Arena',
-    desc: 'Ring-shaped arena with central pitch and radial exit corridors.',
-    tags: ['high capacity', 'radial', 'sports'],
+    kind: 'site',
+    id: 'site-stadium',
+    name: 'Stadium Grounds',
+    desc: 'Stands around a central pitch with exits on all sides.',
+    tags: ['outdoor', 'high capacity'],
     buildings: [
       {x:-18, z:-4,  w:5,  d:10, h:6,  color:0x2a4a2a, label:'Stand W'},
       {x: 18, z:-4,  w:5,  d:10, h:6,  color:0x2a4a2a, label:'Stand E'},
@@ -84,10 +90,11 @@ export const PRESETS = [
     defaultExits: [{x:-24,z:-14},{x:24,z:-14},{x:-24,z:14},{x:24,z:14},{x:0,z:-24},{x:0,z:22}],
   },
   {
-    id: 'hotel',
-    name: 'Hotel / High-rise',
-    desc: 'Tall tower with floor plates and a tight central core.',
-    tags: ['high-rise', 'vertical', 'stairwells'],
+    kind: 'site',
+    id: 'site-hotel',
+    name: 'Hotel Towers',
+    desc: 'Tall towers on a tight plot with a central core.',
+    tags: ['outdoor', 'towers'],
     buildings: [
       {x:  0, z: 0,  w:8,  d:8,  h:18, color:0x3a2a5a, label:'Tower'},
       {x:-10, z:-4,  w:4,  d:6,  h:5,  color:0x2a2a4a, label:'Annex L'},
