@@ -12,6 +12,13 @@ const KEY = 'evacsim-display';
 
 export const display = { colorBy: 'state', floor: 'off', labels: true, minimap: true };
 
+/** Layout kind of the current run ('interior' or 'site'); density scales differ. */
+let kind = 'interior';
+export function setLegendKind(k) {
+  kind = k;
+  renderLegend();
+}
+
 /** @param onChange  called with the full options object whenever one changes */
 export function initDisplayOptions(onChange) {
   try { Object.assign(display, JSON.parse(loadSetting(KEY, '{}'))); } catch { /* ignore */ }
@@ -67,15 +74,16 @@ export function renderLegend() {
       <div class="legend-item"><i class="legend-swatch" style="background:var(--agent-casualty)"></i>Casualty</div>
     </div>`);
   } else if (display.colorBy === 'density') {
-    parts.push(scale('People: local density (p/m²)', '0', `${AGENT_SCALES.density.max}+`));
+    parts.push(scale('People: local density (p/m²)', '0', `${AGENT_SCALES.density.max[kind]}+`));
   } else {
     parts.push(scale('People: speed (m/s)', '0', `${AGENT_SCALES.speed.max}+`));
   }
-  if (display.floor === 'density') parts.push(scale('Floor: live density (p/m²)', '0', `${DENSITY_SCALE_MAX}+`));
+  if (display.floor === 'density') parts.push(scale('Floor: live density (p/m²)', '0', `${DENSITY_SCALE_MAX[kind]}+`));
   if (display.floor === 'usage') { lastUsageMax = null; parts.push(scale('Floor: usage (person-seconds)', '0', 'max', 'legend-usage-max')); }
   parts.push(`<div class="legend-group legend-list">
     <div class="legend-item"><i class="legend-swatch" style="background:var(--exit-zone)"></i>Exit zone</div>
-    <div class="legend-item"><i class="legend-swatch sq" style="background:var(--building)"></i>Building</div>
+    <div class="legend-item"><i class="legend-swatch sq" style="background:var(--building)"></i>${kind === 'interior' ? 'Walls and furniture' : 'Building'}</div>
+    <div class="legend-item"><i class="legend-swatch sq" style="background:var(--hazard-zone)"></i>Hazard zone</div>
   </div>`);
   $('legend').innerHTML = parts.join('');
 }
