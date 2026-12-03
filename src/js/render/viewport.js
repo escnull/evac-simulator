@@ -6,8 +6,12 @@
  *   touch  one-finger orbit · two-finger pinch zoom and pan
  */
 
-const DEFAULT_VIEW = { theta: 0.6, phi: 0.95, radius: 58, tx: 0, tz: 0 };
-const TOP_VIEW = { theta: 0, phi: 0.02, radius: 70, tx: 0, tz: 0 };
+/** Camera views, sized to the current layout by setFraming(). */
+const views = {
+  default: { theta: 0.6, phi: 0.95, radius: 58, tx: 0, tz: 0 },
+  top: { theta: 0, phi: 0.02, radius: 70, tx: 0, tz: 0 },
+};
+const panLimit = { x: 35, z: 35 };
 
 export function createViewport(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -20,7 +24,7 @@ export function createViewport(container) {
   container.appendChild(el);
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 600);
-  const orbit = { ...DEFAULT_VIEW };
+  const orbit = { ...views.default };
   const target = new THREE.Vector3();
 
   // ── Pointer controls ─────────────────────────────────────────
@@ -64,8 +68,8 @@ export function createViewport(container) {
     const c = Math.cos(orbit.theta), s = Math.sin(orbit.theta);
     orbit.tx += (-dx * c - dy * s) * k;
     orbit.tz += (dx * s - dy * c) * k;
-    orbit.tx = Math.max(-35, Math.min(35, orbit.tx));
-    orbit.tz = Math.max(-35, Math.min(35, orbit.tz));
+    orbit.tx = Math.max(-panLimit.x, Math.min(panLimit.x, orbit.tx));
+    orbit.tz = Math.max(-panLimit.z, Math.min(panLimit.z, orbit.tz));
   }
   function zoom(delta) {
     orbit.radius = Math.max(6, Math.min(120, orbit.radius + delta * (orbit.radius / 40)));
@@ -87,7 +91,16 @@ export function createViewport(container) {
     renderer, camera,
     rotate, pan, zoom, resize,
     /** 'default' (3/4 perspective) or 'top' (plan view). */
-    setView(name) { Object.assign(orbit, name === 'top' ? TOP_VIEW : DEFAULT_VIEW); },
+    setView(name) { Object.assign(orbit, name === 'top' ? views.top : views.default); },
+    /** Fit the views and pan limits to a layout's bounds, and reset to the default view. */
+    setFraming(bounds, indoor) {
+      // Narrow (portrait) screens need the camera further back to fit the width.
+      const span = Math.max(bounds.width / Math.min(1, camera.aspect * 1.2), bounds.depth * Math.max(1, camera.aspect) * 0.75);
+      views.default = { theta: 0.5, phi: indoor ? 0.8 : 0.95, radius: span * (indoor ? 0.95 : 0.97), tx: 0, tz: indoor ? 1.5 : 0 };
+      views.top = { theta: 0, phi: 0.02, radius: Math.max(bounds.width / camera.aspect, bounds.depth) * 1.25, tx: 0, tz: 0 };
+      panLimit.x = bounds.width / 2; panLimit.z = bounds.depth / 2;
+      Object.assign(orbit, views.default);
+    },
     render(scene) {
       const { theta, phi, radius, tx, tz } = orbit;
       target.set(tx, 1, tz);
