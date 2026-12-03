@@ -16,7 +16,7 @@ import { createSceneView } from '../render/sceneView.js';
 import { drawMinimap } from '../render/minimap.js';
 import { setup, getSeed, setSeed } from '../ui/setup.js';
 import { updateHUD, resetHUD, setScenarioInfo, showCompletion, hideCompletion, showSetupScreen } from '../ui/hud.js';
-import { display, initDisplayOptions, updateLegendScale } from '../ui/display.js';
+import { display, initDisplayOptions, updateLegendScale, setLegendKind } from '../ui/display.js';
 import { log, clearLog } from '../ui/log.js';
 import { currentTheme, onThemeChange, toggleTheme } from '../ui/theme.js';
 import { downloadJSON } from '../utils/download.js';
@@ -52,6 +52,9 @@ export function launch(seed = getSeed()) {
   app.viewport.renderer.setClearColor(theme.clear);
   app.view = createSceneView(app.sim, theme);
   app.view.setDisplay(display);
+  app.viewport.setFraming(app.sim.world.bounds, app.sim.world.kind === 'interior');
+  app.viewName = 'default';
+  setLegendKind(app.sim.world.kind);
 
   app.running = true;
   app.accumulator = 0;
@@ -105,7 +108,7 @@ function tick(now) {
   app.view.update(app.realTime, app.fxTime);
   updateLegendScale(app.view.heatmapMax);
   updateHUD(sim, app);
-  if (display.minimap) drawMinimap($('minimap'), sim, currentTheme());
+  if (display.minimap) drawMinimap($('minimap'), sim, currentTheme(), app.view.hazardCanvas);
   app.viewport.render(app.view.scene);
 
   if (sim.complete && !app.completionShown) {
