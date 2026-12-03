@@ -45,11 +45,17 @@
     <div class="setup-inner">
       <div class="setup-head">
         <h1>New scenario</h1>
-        <p>Choose a site layout, a hazard and the crowd parameters, then run the simulation.</p>
+        <p>Choose a building interior or outdoor site, a hazard and the crowd parameters, then run the simulation.</p>
       </div>
 
       <section class="card" aria-labelledby="lbl-structure">
-        <h2 class="card-title" id="lbl-structure"><span class="step">1</span>Site layout</h2>
+        <div class="card-head">
+          <h2 class="card-title" id="lbl-structure"><span class="step">1</span>Layout</h2>
+          <div class="tabs" id="layout-tabs" role="tablist" aria-label="Layout type">
+            <button class="tab" role="tab" type="button" data-kind="interior" aria-selected="true">Building interiors</button>
+            <button class="tab" role="tab" type="button" data-kind="site" aria-selected="false" tabindex="-1">Outdoor sites</button>
+          </div>
+        </div>
         <div class="preset-grid" id="preset-grid" role="radiogroup" aria-labelledby="lbl-structure"></div>
       </section>
 
@@ -58,11 +64,11 @@
         <div class="hazard-grid" id="hazard-grid" role="radiogroup" aria-labelledby="lbl-hazard">
           <div class="hazard-option selected" data-hazard="fire" role="radio" aria-checked="true" tabindex="0">
             <span class="hazard-swatch" style="--sw:#e5484d"></span>
-            <div><div class="hazard-name">Fire</div><div class="hazard-sub">Spreads radially · 0.9 m/s</div></div>
+            <div><div class="hazard-name">Fire</div><div class="hazard-sub">Spreads room to room · 0.9 m/s</div></div>
           </div>
           <div class="hazard-option" data-hazard="gas" role="radio" aria-checked="false" tabindex="-1">
             <span class="hazard-swatch" style="--sw:#8cc63f"></span>
-            <div><div class="hazard-name">Gas leak</div><div class="hazard-sub">Diffuses wide · 1.4 m/s</div></div>
+            <div><div class="hazard-name">Gas leak</div><div class="hazard-sub">Spreads fast and wide · 1.4 m/s</div></div>
           </div>
           <div class="hazard-option" data-hazard="flood" role="radio" aria-checked="false" tabindex="-1">
             <span class="hazard-swatch" style="--sw:#2f8ae5"></span>
@@ -70,11 +76,11 @@
           </div>
           <div class="hazard-option" data-hazard="structural" role="radio" aria-checked="false" tabindex="-1">
             <span class="hazard-swatch" style="--sw:#f08c00"></span>
-            <div><div class="hazard-name">Structural</div><div class="hazard-sub">Collapse zone · 0.3 m/s</div></div>
+            <div><div class="hazard-name">Structural</div><div class="hazard-sub">Small collapse zone · 0.3 m/s</div></div>
           </div>
           <div class="hazard-option" data-hazard="explosion" role="radio" aria-checked="false" tabindex="-1">
             <span class="hazard-swatch" style="--sw:#e6b800"></span>
-            <div><div class="hazard-name">Explosion</div><div class="hazard-sub">Instant large radius · 5 m/s</div></div>
+            <div><div class="hazard-name">Explosion</div><div class="hazard-sub">Sudden large zone · 5 m/s</div></div>
           </div>
         </div>
       </section>
@@ -136,7 +142,8 @@
         <h3 class="panel-title">Hazard <span class="panel-badge" id="hazard-type-label">Fire</span></h3>
         <dl class="stats">
           <div><dt>Status</dt><dd id="hz-status">Not triggered</dd></div>
-          <div><dt>Radius</dt><dd><span id="hz-radius">0.0</span> <small>m</small></dd></div>
+          <div><dt>Origin</dt><dd id="hz-origin">—</dd></div>
+          <div><dt>Spread</dt><dd><span id="hz-radius">0.0</span> <small>m</small></dd></div>
           <div><dt>Growth</dt><dd><span id="hz-growth">0.0</span> <small>m/s</small></dd></div>
           <div><dt>People in zone</dt><dd id="hz-inzone">0</dd></div>
         </dl>
