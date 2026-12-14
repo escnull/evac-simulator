@@ -54,9 +54,16 @@
           <div class="tabs" id="layout-tabs" role="tablist" aria-label="Layout type">
             <button class="tab" role="tab" type="button" data-kind="interior" aria-selected="true">Building interiors</button>
             <button class="tab" role="tab" type="button" data-kind="site" aria-selected="false" tabindex="-1">Outdoor sites</button>
+            <button class="tab" role="tab" type="button" data-kind="imported" aria-selected="false" tabindex="-1">Imported<span id="tab-imported-count"></span></button>
+          </div>
+          <div class="layout-actions">
+            <button class="btn btn-ghost btn-sm" id="btn-import-layout" type="button" data-icon="upload" title="Import a floor plan (.json, evac-sim-layout/1)">Import JSON</button>
+            <button class="btn btn-ghost btn-sm" id="btn-export-layout" type="button" data-icon="download" title="Download the selected layout as JSON (a template for your own plans)">Download JSON</button>
+            <input type="file" id="inp-layout-file" accept=".json,application/json" hidden>
           </div>
         </div>
         <div class="preset-grid" id="preset-grid" role="radiogroup" aria-labelledby="lbl-structure"></div>
+        <div class="layout-message" id="layout-message" role="status" aria-live="polite" hidden></div>
       </section>
 
       <section class="card" aria-labelledby="lbl-hazard">
