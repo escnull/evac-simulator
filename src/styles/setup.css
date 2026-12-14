@@ -93,7 +93,7 @@
 .preset-desc { color: var(--text-muted); font-size: 12px; margin: 2px 0 10px; min-height: 34px; }
 .preset-preview {
   height: 92px;
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
   border: 1px solid var(--border);
   overflow: hidden;
 }
@@ -147,7 +147,7 @@
   font-weight: 500;
   margin-bottom: 6px;
 }
-.field-label output { font-family: var(--mono); font-weight: 500; color: var(--accent); }
+.field-label output { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 500; color: var(--accent); }
 .field-help { margin-top: 5px; font-size: 11.5px; color: var(--text-faint); }
 
 /* Footer */
@@ -192,5 +192,38 @@
 }
 .tab:hover { color: var(--text); }
 .tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
-.preset-meta { font-size: 11.5px; color: var(--text-faint); margin: -6px 0 8px; font-family: var(--mono); }
+.preset-meta { font-size: 11.5px; color: var(--text-faint); margin: -6px 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .preset-preview { height: 120px; }
+
+/* Floor-plan import / export */
+.layout-actions { display: flex; gap: 6px; margin-left: auto; }
+.btn-sm { height: 30px; padding: 0 10px; font-size: 12.5px; gap: 6px; }
+.card-remove { margin-top: 8px; font-size: 12px; color: var(--danger); }
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 22px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  text-align: center;
+}
+.empty-state strong { color: var(--text); display: block; margin-bottom: 4px; }
+.empty-state code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: var(--surface-3); padding: 1px 5px; border-radius: 4px; }
+.layout-message {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+.layout-message ul { margin: 6px 0 0 18px; }
+.layout-message li { margin: 2px 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+.msg-error { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+.msg-error li { color: var(--text); }
+.msg-warn { background: var(--warning-soft); border-color: transparent; color: var(--warning); }
+.msg-warn li { color: var(--text); }
+.msg-ok { background: var(--success-soft); border-color: transparent; color: var(--success); }
+.msg-info { background: var(--surface-2); }
+@media (max-width: 720px) {
+  .layout-actions { margin-left: 0; width: 100%; }
+}
