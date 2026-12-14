@@ -1,5 +1,6 @@
 /**
- * Turns a layout definition into simulation geometry.
+ * Turns a layout definition (an "evac-sim-layout/1" file, see
+ * docs/LAYOUT_FORMAT.md) into simulation geometry.
  *
  * Output for both kinds:
  *   bounds     { minX, maxX, minZ, maxZ, width, depth }: the walkable world
@@ -32,9 +33,9 @@ function buildSite(def) {
     kind: 'site',
     bounds: makeBounds(-half, half, -half, half),
     footprint: null,
-    obstacles: def.buildings.map(b => ({ ...b, type: 'building' })),
+    obstacles: def.buildings.map(b => ({ ...b, color: parseColor(b.color), type: 'building' })),
     rooms: [],
-    exits: def.defaultExits.map((e, id) => ({ id, x: e.x, z: e.z, doorX: e.x, doorZ: e.z, w: 0, label: `Exit ${id + 1}` })),
+    exits: def.exits.map((e, id) => ({ id, x: e.x, z: e.z, doorX: e.x, doorZ: e.z, w: 0, label: e.label ?? `Exit ${id + 1}` })),
   };
 }
 
@@ -78,6 +79,12 @@ function buildInterior(def) {
     rooms,
     exits,
   };
+}
+
+/** "#rrggbb" (as stored in layout files) → 0xRRGGBB, or undefined. */
+function parseColor(c) {
+  if (typeof c === 'number') return c;
+  return typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? parseInt(c.slice(1), 16) : undefined;
 }
 
 function makeBounds(minX, maxX, minZ, maxZ) {
