@@ -1,20 +1,28 @@
-/** Setup screen: layout tabs and cards, hazard picker, parameter sliders, seed and launch. */
-import { LAYOUTS, LAYOUT_KINDS } from '../config/layouts/index.js';
+/**
+ * Setup screen: layout tabs and cards (built-in interiors, outdoor sites and
+ * imported floor plans), floor-plan import/export, hazard picker, parameter
+ * sliders, seed and launch.
+ */
+import { LAYOUTS, LAYOUT_KINDS, IMPORTED_LAYOUTS, allLayouts } from '../config/layouts/index.js';
 import { HAZARD_TYPES } from '../config/hazardTypes.js';
 import { drawPreview } from '../render/preview.js';
 import { randomSeed, parseSeed } from '../sim/random.js';
+import { importLayoutFile, removeImportedLayout, downloadLayout } from './importedLayouts.js';
 import { currentTheme, onThemeChange } from './theme.js';
+import { escapeHTML } from '../utils/html.js';
 import { $ } from '../utils/dom.js';
 
 /** Current setup selections. */
 export const setup = {
-  preset: LAYOUTS[0],
+  preset: null,     // set once layouts have loaded
   hazardType: 'fire',
   agentCount: 60,
   panicLevel: 3,
   exitCount: 3,
   hazardDelay: 0,
 };
+
+let activeTab = 'interior';
 
 /** Seed currently in the seed field, or null if it isn't valid. */
 export function getSeed() {
@@ -31,22 +39,23 @@ export function setSeed(seed) {
 function refreshPreviews() {
   const theme = currentTheme();
   document.querySelectorAll('.preset-card').forEach(card => {
-    const layout = LAYOUTS.find(l => l.id === card.dataset.id);
-    drawPreview(card.querySelector('canvas'), layout, setup.exitCount, theme);
+    const layout = allLayouts().find(l => l.id === card.dataset.id);
+    if (layout) drawPreview(card.querySelector('canvas'), layout, setup.exitCount, theme);
   });
   refreshSummary();
 }
-
-const exitTotal = layout => (layout.kind === 'interior' ? layout.exits.length : layout.defaultExits.length);
 
 /** One-line summary of the current choices next to the Run button. */
 function refreshSummary() {
   const el = $('setup-summary');
   if (!el) return;
-  const exits = Math.min(setup.exitCount, exitTotal(setup.preset));
+  const p = setup.preset;
+  if (!p) { el.textContent = 'Choose or import a layout to run.'; return; }
+  const exits = Math.min(setup.exitCount, p.exits.length);
   const delay = setup.hazardDelay > 0 ? `auto-hazard after ${setup.hazardDelay} s` : 'manual hazard trigger';
-  el.innerHTML = `<strong>${setup.preset.name}</strong> · ${HAZARD_TYPES[setup.hazardType].label} · ` +
-    `${setup.agentCount} occupants · panic ${setup.panicLevel} · ${exits} of ${exitTotal(setup.preset)} exits open · ${delay}`;
+  el.innerHTML = `<strong>${escapeHTML(p.name)}</strong> · ${HAZARD_TYPES[setup.hazardType].label} · ` +
+    `${setup.agentCount} occupants · panic ${setup.panicLevel} · ${exits} of ${p.exits.length} exits open · ${delay}`;
+  $('launch-btn').disabled = false;
 }
 
 /**
@@ -67,8 +76,9 @@ function radioGroup(items, isSelected, onSelect) {
     el.setAttribute('role', 'radio');
     el.setAttribute('aria-checked', String(isSelected(el)));
     el.tabIndex = isSelected(el) ? 0 : -1;
-    el.addEventListener('click', () => select(el));
+    el.addEventListener('click', e => { if (!e.target.closest('button')) select(el); });
     el.addEventListener('keydown', e => {
+      if (e.target !== el) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(el); }
       const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (dir) {
@@ -81,31 +91,51 @@ function radioGroup(items, isSelected, onSelect) {
   });
 }
 
-/** Show the layout cards for one kind ('interior' or 'site'). */
-function showLayoutCards(kind) {
+function layoutMeta(p) {
+  return p.kind === 'interior'
+    ? `${p.width} × ${p.depth} m · ${p.rooms.length} areas · ${p.exits.length} exits`
+    : `60 × 60 m site · ${p.exits.length} exits`;
+}
+
+/** Show the layout cards for one tab ('interior', 'site' or 'imported'). */
+function showLayoutCards(tab) {
+  activeTab = tab;
   const grid = $('preset-grid');
   grid.innerHTML = '';
-  document.querySelectorAll('#layout-tabs [role=tab]').forEach(tab => {
-    const on = tab.dataset.kind === kind;
-    tab.setAttribute('aria-selected', String(on));
-    tab.tabIndex = on ? 0 : -1;
+  document.querySelectorAll('#layout-tabs [role=tab]').forEach(t => {
+    const on = t.dataset.kind === tab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
   });
-  const layouts = LAYOUT_KINDS[kind].layouts;
-  if (setup.preset.kind !== kind) setup.preset = layouts[0];
+  $('tab-imported-count').textContent = IMPORTED_LAYOUTS.length ? ` (${IMPORTED_LAYOUTS.length})` : '';
+
+  const layouts = LAYOUT_KINDS[tab].layouts;
+  if (!layouts.includes(setup.preset)) setup.preset = layouts[0] ?? null;
+
+  if (!layouts.length) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <strong>No imported floor plans yet</strong>
+        <p>Import an <code>evac-sim-layout/1</code> JSON file. To start one, download a built-in layout with
+        <em>Download JSON</em>, edit it, and import it here. Imported plans stay in this browser only.</p>
+      </div>`;
+    refreshSummary();
+    $('launch-btn').disabled = true;
+    return;
+  }
 
   const cards = layouts.map(p => {
     const card = document.createElement('div');
     card.className = 'preset-card' + (p === setup.preset ? ' selected' : '');
     card.dataset.id = p.id;
-    card.setAttribute('aria-label', `${p.name}: ${p.desc}`);
-
-    const tags = p.tags.map(t => `<div class="preset-tag">${t}</div>`).join('');
-    const size = p.kind === 'interior' ? `${p.width} × ${p.depth} m · ${p.rooms.length} areas · ${p.exits.length} exits` : `60 × 60 m site · ${p.defaultExits.length} exits`;
+    card.setAttribute('aria-label', `${p.name}: ${p.desc ?? ''}`);
+    const tags = (p.tags ?? []).map(t => `<div class="preset-tag">${escapeHTML(t)}</div>`).join('');
     card.innerHTML = `
-      <div class="preset-name">${p.name}</div>
-      <div class="preset-desc">${p.desc}</div>
-      <div class="preset-meta">${size}</div>
+      <div class="preset-name">${escapeHTML(p.name)}</div>
+      <div class="preset-desc">${escapeHTML(p.desc ?? '')}</div>
+      <div class="preset-meta">${escapeHTML(layoutMeta(p))}</div>
       <div class="preset-tags">${tags}</div>
+      ${p.source === 'imported' ? '<button class="link-btn card-remove" type="button">Remove</button>' : ''}
     `;
     const pv = document.createElement('div');
     pv.className = 'preset-preview';
@@ -114,11 +144,16 @@ function showLayoutCards(kind) {
     cvs.setAttribute('aria-hidden', 'true');
     pv.appendChild(cvs);
     card.insertBefore(pv, card.querySelector('.preset-tags'));
+    card.querySelector('.card-remove')?.addEventListener('click', () => {
+      removeImportedLayout(p.id);
+      showMessage('info', `Removed "${p.name}".`);
+      showLayoutCards('imported');
+    });
     grid.appendChild(card);
     return card;
   });
-  radioGroup(cards, c => c.dataset.id === setup.preset.id, c => {
-    setup.preset = LAYOUTS.find(p => p.id === c.dataset.id);
+  radioGroup(cards, c => c.dataset.id === setup.preset?.id, c => {
+    setup.preset = layouts.find(p => p.id === c.dataset.id);
     refreshPreviews();
   });
   refreshPreviews();
@@ -138,6 +173,40 @@ function bindLayoutTabs() {
   });
 }
 
+/** Status message under the layout cards: 'error', 'warn', 'ok' or 'info'. */
+function showMessage(kind, title, items = []) {
+  const box = $('layout-message');
+  if (!kind) { box.hidden = true; return; }
+  box.hidden = false;
+  box.className = `layout-message msg-${kind}`;
+  const list = items.slice(0, 10).map(i => `<li>${escapeHTML(i)}</li>`).join('');
+  const more = items.length > 10 ? `<li>…and ${items.length - 10} more</li>` : '';
+  box.innerHTML = `<strong>${escapeHTML(title)}</strong>${list || more ? `<ul>${list}${more}</ul>` : ''}`;
+}
+
+function bindImportExport() {
+  const input = $('inp-layout-file');
+  $('btn-import-layout').addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const result = await importLayoutFile(file);
+    if (!result.ok) {
+      showMessage('error', `Couldn't import ${file.name}`, result.errors);
+      return;
+    }
+    setup.preset = result.layout;
+    showLayoutCards('imported');
+    const verb = result.replaced ? 'Updated' : 'Imported';
+    if (result.warnings.length) showMessage('warn', `${verb} "${result.layout.name}" with warnings`, result.warnings);
+    else showMessage('ok', `${verb} "${result.layout.name}". It's selected and ready to run.`);
+  });
+  $('btn-export-layout').addEventListener('click', () => {
+    if (setup.preset) downloadLayout(setup.preset);
+  });
+}
+
 function bindHazardOptions() {
   const opts = [...document.querySelectorAll('.hazard-option')];
   radioGroup(opts, el => el.dataset.hazard === setup.hazardType, el => { setup.hazardType = el.dataset.hazard; refreshSummary(); });
@@ -154,8 +223,10 @@ function hookSlider(id, lblId, key) {
 
 /** Build the setup screen and wire its inputs. `onLaunch` runs when the user launches. */
 export function initSetupScreen(onLaunch) {
+  setup.preset = LAYOUTS[0];
   bindLayoutTabs();
-  showLayoutCards(setup.preset.kind);
+  bindImportExport();
+  showLayoutCards(activeTab);
   bindHazardOptions();
 
   hookSlider('sl-agents', 'lbl-agents', 'agentCount');
@@ -170,6 +241,7 @@ export function initSetupScreen(onLaunch) {
   });
 
   const launch = () => {
+    if (!setup.preset) return;
     if (getSeed() === null) {
       $('inp-seed').setAttribute('aria-invalid', 'true');
       $('inp-seed').focus();
@@ -181,4 +253,10 @@ export function initSetupScreen(onLaunch) {
   $('inp-seed').addEventListener('keydown', e => { if (e.key === 'Enter') launch(); });
 
   onThemeChange(refreshPreviews);
+}
+
+/** Show a fatal start-up error on the setup screen (e.g. layouts failed to load). */
+export function showStartupError(message) {
+  showMessage('error', 'EVAC SIM could not start', [message]);
+  $('launch-btn').disabled = true;
 }
