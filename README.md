@@ -100,7 +100,12 @@ EVAC SIM is for exploring how a building's layout, its open exits and the type o
 ```
 evac-simulator/
 ├── index.html                   # Page markup; loads CSS, Three.js and src/js/main.js
+├── docs/
+│   ├── LAYOUT_FORMAT.md         # The floor-plan file format, field by field
+│   └── layout.schema.json       # The same format as a JSON Schema (for other tools)
 ├── src/
+│   ├── data/
+│   │   └── layouts/             # Built-in layouts as JSON files + index.json listing them
 │   ├── styles/
 │   │   ├── base.css             # Reset, dark/light theme variables, shared elements
 │   │   ├── setup.css            # App bar and scenario setup screen
@@ -109,9 +114,7 @@ evac-simulator/
 │       ├── main.js              # Entry point
 │       ├── config/
 │       │   ├── layouts/
-│       │   │   ├── interiors.js # Building floor plans: walls, doors, rooms, furniture, exits
-│       │   │   ├── sites.js     # Outdoor sites: building blocks and exit zones
-│       │   │   └── index.js     # All layouts, grouped by kind
+│       │   │   └── index.js     # Loads the JSON layouts; built-in and imported lists
 │       │   ├── hazardTypes.js   # Per-hazard growth, radius, colours, particles
 │       │   └── themes.js        # 3D, minimap and preview colours per theme
 │       ├── core/
@@ -122,6 +125,8 @@ evac-simulator/
 │       │   ├── agents.js        # Spawning and per-step agent behaviour
 │       │   ├── hazard.js        # Hazard placement and growth
 │       │   ├── floorplan.js     # Layout → walls with door openings, obstacles, rooms, exit zones
+│       │   ├── layoutSchema.js  # Validates layout files and explains every error
+│       │   ├── layoutCheck.js   # Playability check: sealed rooms, unreachable exits
 │       │   ├── navGrid.js       # Navigation grid and Dijkstra distance fields (routes, hazard)
 │       │   ├── world.js         # World for one run: scale, obstacles, spawning, collisions
 │       │   ├── density.js       # Local crowd density and floor occupancy/usage grids
@@ -138,7 +143,8 @@ evac-simulator/
 │       │   ├── minimap.js       # Overhead 2D minimap
 │       │   └── preview.js       # Setup-screen plan previews
 │       ├── ui/
-│       │   ├── setup.js         # Setup screen: layout tabs, inputs and seed
+│       │   ├── setup.js         # Setup screen: layout tabs, import/export, inputs and seed
+│       │   ├── importedLayouts.js # Import, store (localStorage) and download floor plans
 │       │   ├── hud.js           # Sidebar stats, overlays, status bar, results dialog
 │       │   ├── display.js       # Display options and legend
 │       │   ├── controls.js      # Playback bar, app bar and keyboard shortcuts
@@ -147,7 +153,8 @@ evac-simulator/
 │       │   └── theme.js         # Light/dark theme switching
 │       └── utils/               # Colour scale, DOM, formatting, storage and download helpers
 ├── test/
-│   └── simulation.test.js       # Headless tests for the simulation core
+│   ├── simulation.test.js       # Headless tests for the simulation core
+│   └── layouts.test.js          # Layout files, validation messages, import/export
 ├── package.json                 # Dev server and test scripts (no dependencies)
 ├── .editorconfig
 ├── .gitignore
@@ -186,6 +193,15 @@ There is no build step. Edit any file under `src/` and refresh the browser.
 2. Press **Trigger Hazard** (or **H**), or set a hazard delay so it starts on its own.
 3. Orbit and zoom the camera. Use the control bar or the keyboard shortcuts to pause, change speed, clear the hazard, replay, or switch theme.
 4. When the run finishes, export the results or start another run.
+
+### Your own floor plans
+
+Floor plans are plain JSON files in the `evac-sim-layout/1` format ([docs/LAYOUT_FORMAT.md](docs/LAYOUT_FORMAT.md)).
+
+1. Select any built-in layout and click **Download JSON** to get a template.
+2. Edit it: change the size, walls, doors, exits, rooms and furniture (units are metres).
+3. Click **Import JSON**. The file is checked and any problems are listed by field, for example `exits[0]: must lie on the outer wall`. Warnings flag plans that load but won't play well, such as a room with no door.
+4. Imported plans appear under the **Imported** tab and are kept in this browser only. Nothing is uploaded.
 
 ## Testing
 
@@ -231,7 +247,7 @@ The site is fully static. On Vercel, use these settings:
 
 ### World
 
-- A **layout** describes either a building interior or an outdoor site (`src/js/config/layouts/`).
+- A **layout** describes either a building interior or an outdoor site. Built-in layouts are JSON files in `src/data/layouts/`, loaded at start-up and checked by `sim/layoutSchema.js`; imported files go through the same check.
   - **Interiors** list interior walls as line segments, doors as openings cut into them, exit doors in the outer wall, named rooms and furniture. `sim/floorplan.js` adds the outer walls, cuts every door opening at its full clear width, and turns walls and furniture into box obstacles. Each exit zone sits just outside its door, and a 5 m strip of open ground surrounds the building.
   - **Sites** list building blocks on a 60 × 60 m plot and the exit zones around it.
 - Units are metres. Each mode has its own scale settings (`SCALES` in `core/constants.js`):
@@ -330,6 +346,11 @@ The timeline is sampled once per simulated second. A run with an automatic hazar
 - Light/dark themes, touch controls, keyboard shortcuts, responsive layout, JSON export, automated tests.
 - Analysis-tool interface, walking human figures, density/speed colouring and floor density/usage heatmaps.
 - Building interiors: walls, doors, rooms, furniture and exit doors; hazards that spread through doorways; density-dependent walking speed, body collisions and doorway queues.
+- Floor plans as a documented JSON format, with import, validation, playability checks and download.
+
+**Next: CAD import**
+- Read DXF drawings in the browser and convert walls, doors and rooms to the layout format.
+- A Python converter (DWG/DXF → layout JSON) and, later, an API for heavier processing.
 
 **Next: data collection**
 - A batch runner (Node) that sweeps layouts, hazards and parameters and writes datasets (JSON/CSV).
