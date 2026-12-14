@@ -4,7 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { LAYOUTS, INTERIOR_LAYOUTS, SITE_LAYOUTS, findLayout } from '../src/js/config/layouts/index.js';
+import { readFile } from 'node:fs/promises';
+import { LAYOUTS, INTERIOR_LAYOUTS, SITE_LAYOUTS, findLayout, loadLayouts } from '../src/js/config/layouts/index.js';
 import { buildLayout, cutOpenings } from '../src/js/sim/floorplan.js';
 import { hazardDistance } from '../src/js/sim/hazard.js';
 import { crowdSpeedFactor } from '../src/js/sim/agents.js';
@@ -13,6 +14,10 @@ import { FIXED_DT, ALERT_DURATION } from '../src/js/core/constants.js';
 import { createRng, parseSeed } from '../src/js/sim/random.js';
 import { createTerrain, terrainHeightAt } from '../src/js/sim/terrain.js';
 import { createSimulation, stepSimulation, triggerHazard, clearHazard, summarizeRun } from '../src/js/sim/simulation.js';
+
+// Load the built-in layouts from src/data/layouts/ (the browser fetches the same files).
+const dataDir = new URL('../src/data/layouts/', import.meta.url);
+await loadLayouts(async name => JSON.parse(await readFile(new URL(name, dataDir), 'utf8')));
 
 const base = { preset: INTERIOR_LAYOUTS[0], hazardType: 'fire', agentCount: 60, panicLevel: 3, exitCount: 3, hazardDelay: 1, seed: 7 };
 
