@@ -1,0 +1,23 @@
+{
+  "format": "evac-sim-layout/1",
+  "kind": "site",
+  "id": "site-hotel",
+  "name": "Hotel Towers",
+  "desc": "Tall towers on a tight plot with a central core.",
+  "tags": ["outdoor","towers"],
+  "units": "m",
+  "buildings": [
+    {"label":"Tower","x":0,"z":0,"w":8,"d":8,"h":18,"color":"#3a2a5a"},
+    {"label":"Annex L","x":-10,"z":-4,"w":4,"d":6,"h":5,"color":"#2a2a4a"},
+    {"label":"Annex R","x":10,"z":-4,"w":4,"d":6,"h":5,"color":"#2a2a4a"},
+    {"label":"Lobby","x":0,"z":-10,"w":10,"d":3,"h":4,"color":"#1a1a3a"},
+    {"label":"Parking A","x":-14,"z":8,"w":4,"d":4,"h":4,"color":"#1a2a3a"},
+    {"label":"Parking B","x":14,"z":8,"w":4,"d":4,"h":4,"color":"#1a2a3a"}
+  ],
+  "exits": [
+    {"x":-22,"z":-12,"label":"Exit 1"},
+    {"x":22,"z":-12,"label":"Exit 2"},
+    {"x":-22,"z":12,"label":"Exit 3"},
+    {"x":22,"z":12,"label":"Exit 4"}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "format": "evac-sim-layout/1",
+  "kind": "interior",
+  "id": "retail-store",
+  "name": "Retail Store",
+  "desc": "Shelving aisles, checkouts at the front and a stockroom at the back.",
+  "tags": ["aisles","checkouts","stockroom"],
+  "units": "m",
+  "width": 40,
+  "depth": 30,
+  "walls": [
+    [-20,-9,20,-9]
+  ],
+  "doors": [
+    {"x":-12,"z":-9,"w":1.8},
+    {"x":12,"z":-9,"w":1.8}
+  ],
+  "exits": [
+    {"x":-8,"z":15,"w":3,"label":"Front doors (left)"},
+    {"x":8,"z":15,"w":3,"label":"Front doors (right)"},
+    {"x":0,"z":-15,"w":1.6,"label":"Rear fire exit"},
+    {"x":-20,"z":2,"w":1.6,"label":"Side fire exit"}
+  ],
+  "rooms": [
+    {"name":"Sales floor","rect":[-20,-9,20,15]},
+    {"name":"Stockroom","rect":[-20,-15,20,-9],"people":0.3}
+  ],
+  "furniture": [
+    {"type":"shelf","x":-14.35,"z":-0.5,"w":0.9,"d":12,"h":1.8},
+    {"type":"shelf","x":-10.25,"z":-0.5,"w":0.9,"d":12,"h":1.8},
+    {"type":"shelf","x":-6.15,"z":-0.5,"w":0.9,"d":12,"h":1.8},
+    {"type":"shelf","x":-2.05,"z":-0.5,"w":0.9,"d":12,"h":1.8},
+    {"type":"shelf","x":2.05,"z":-0.5,"w":0.9,"d":12,"h":1.8},
+    {"type":"shelf","x":6.15,"z":-0.5,"w":0.9,"d":12,"h":1.8},
+    {"type":"shelf","x":10.25,"z":-0.5,"w":0.9,"d":12,"h":1.8},
+    {"type":"shelf","x":14.35,"z":-0.5,"w":0.9,"d":12,"h":1.8},
+    {"type":"counter","x":-7.8,"z":9.5,"w":0.8,"d":2.6,"h":1},
+    {"type":"counter","x":-2.6,"z":9.5,"w":0.8,"d":2.6,"h":1},
+    {"type":"counter","x":2.6,"z":9.5,"w":0.8,"d":2.6,"h":1},
+    {"type":"counter","x":7.8,"z":9.5,"w":0.8,"d":2.6,"h":1},
+    {"type":"shelf","x":-13.5,"z":-12.3,"w":5,"d":1,"h":1.8},
+    {"type":"shelf","x":-4.5,"z":-12.3,"w":5,"d":1,"h":1.8},
+    {"type":"shelf","x":4.5,"z":-12.3,"w":5,"d":1,"h":1.8},
+    {"type":"shelf","x":13.5,"z":-12.3,"w":5,"d":1,"h":1.8}
+  ]
+}

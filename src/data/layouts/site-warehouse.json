@@ -1,0 +1,22 @@
+{
+  "format": "evac-sim-layout/1",
+  "kind": "site",
+  "id": "site-warehouse",
+  "name": "Warehouse Yard",
+  "desc": "Warehouse blocks and racking with few ways out.",
+  "tags": ["outdoor","industrial"],
+  "units": "m",
+  "buildings": [
+    {"label":"Rack A","x":-12,"z":-8,"w":5,"d":8,"h":9,"color":"#3a3a2a"},
+    {"label":"Rack B","x":-2,"z":-8,"w":5,"d":8,"h":9,"color":"#3a3a2a"},
+    {"label":"Rack C","x":8,"z":-8,"w":5,"d":8,"h":9,"color":"#3a3a2a"},
+    {"label":"Rack D","x":-12,"z":4,"w":5,"d":6,"h":9,"color":"#3a3a2a"},
+    {"label":"Rack E","x":8,"z":4,"w":5,"d":6,"h":9,"color":"#3a3a2a"},
+    {"label":"Office","x":0,"z":5,"w":4,"d":4,"h":5,"color":"#2a2a3a"}
+  ],
+  "exits": [
+    {"x":-24,"z":0,"label":"Exit 1"},
+    {"x":24,"z":0,"label":"Exit 2"},
+    {"x":0,"z":22,"label":"Exit 3"}
+  ]
+}

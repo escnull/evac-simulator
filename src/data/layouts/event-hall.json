@@ -1,0 +1,63 @@
+{
+  "format": "evac-sim-layout/1",
+  "kind": "interior",
+  "id": "event-hall",
+  "name": "Event Hall",
+  "desc": "Banquet hall with tables and a stage, plus kitchen and washrooms.",
+  "tags": ["tables","stage","crowded"],
+  "units": "m",
+  "width": 34,
+  "depth": 26,
+  "walls": [
+    [9,-13,9,13],
+    [9,1,17,1]
+  ],
+  "doors": [
+    {"x":9,"z":-6,"w":1.4},
+    {"x":9,"z":8,"w":1.2}
+  ],
+  "exits": [
+    {"x":-4,"z":13,"w":3,"label":"Main doors"},
+    {"x":-4,"z":-13,"w":1.8,"label":"North fire exit"},
+    {"x":-17,"z":9,"w":1.6,"label":"West fire exit"},
+    {"x":17,"z":-6,"w":1.2,"label":"Kitchen back door"}
+  ],
+  "rooms": [
+    {"name":"Banquet hall","rect":[-13,-13,9,13]},
+    {"name":"Kitchen","rect":[9,-13,17,1],"people":0.4},
+    {"name":"Washrooms","rect":[9,1,17,13],"people":0.3}
+  ],
+  "furniture": [
+    {"type":"stage","x":-15,"z":0,"w":4,"d":10,"h":0.6},
+    {"type":"table","x":-9.8,"z":-9.2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-6.2,"z":-9.2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-2.6,"z":-9.2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":1,"z":-9.2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":4.6,"z":-9.2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-9.8,"z":-5.6,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-6.2,"z":-5.6,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-2.6,"z":-5.6,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":1,"z":-5.6,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":4.6,"z":-5.6,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-9.8,"z":-2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-6.2,"z":-2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-2.6,"z":-2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":1,"z":-2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":4.6,"z":-2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-9.8,"z":1.6,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-6.2,"z":1.6,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-2.6,"z":1.6,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":1,"z":1.6,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":4.6,"z":1.6,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-9.8,"z":5.2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-6.2,"z":5.2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":-2.6,"z":5.2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":1,"z":5.2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"table","x":4.6,"z":5.2,"w":1.6,"d":1.6,"h":0.75},
+    {"type":"counter","x":13,"z":-12.2,"w":7,"d":0.7,"h":1},
+    {"type":"counter","x":13,"z":-5,"w":3.5,"d":1.2,"h":1},
+    {"type":"stall","x":10.8,"z":11.2,"w":1.4,"d":1.2,"h":2.1},
+    {"type":"stall","x":13,"z":11.2,"w":1.4,"d":1.2,"h":2.1},
+    {"type":"stall","x":15.2,"z":11.2,"w":1.4,"d":1.2,"h":2.1}
+  ]
+}

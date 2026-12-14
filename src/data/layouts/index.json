@@ -1,0 +1,16 @@
+{
+  "format": "evac-sim-layout-index/1",
+  "layouts": [
+    "office-floor.json",
+    "school-wing.json",
+    "hospital-ward.json",
+    "retail-store.json",
+    "event-hall.json",
+    "site-office.json",
+    "site-school.json",
+    "site-hospital.json",
+    "site-warehouse.json",
+    "site-stadium.json",
+    "site-hotel.json"
+  ]
+}

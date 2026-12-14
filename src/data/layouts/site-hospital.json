@@ -1,0 +1,23 @@
+{
+  "format": "evac-sim-layout/1",
+  "kind": "site",
+  "id": "site-hospital",
+  "name": "Hospital Campus",
+  "desc": "Ward blocks packed closely, leaving narrow outdoor passages.",
+  "tags": ["outdoor","medical campus"],
+  "units": "m",
+  "buildings": [
+    {"label":"Ward A","x":-9,"z":-10,"w":6,"d":12,"h":7,"color":"#1a3a4a"},
+    {"label":"Ward B","x":9,"z":-10,"w":6,"d":12,"h":7,"color":"#1a3a4a"},
+    {"label":"Main Block","x":0,"z":-8,"w":5,"d":8,"h":10,"color":"#2a2a5a"},
+    {"label":"ICU","x":-12,"z":6,"w":4,"d":6,"h":5,"color":"#1a3a4a"},
+    {"label":"Surgery","x":12,"z":6,"w":4,"d":6,"h":5,"color":"#1a3a4a"},
+    {"label":"ER","x":0,"z":-16,"w":8,"d":3,"h":4,"color":"#1a2a3a"}
+  ],
+  "exits": [
+    {"x":-24,"z":-10,"label":"Exit 1"},
+    {"x":24,"z":-10,"label":"Exit 2"},
+    {"x":0,"z":-24,"label":"Exit 3"},
+    {"x":0,"z":22,"label":"Exit 4"}
+  ]
+}

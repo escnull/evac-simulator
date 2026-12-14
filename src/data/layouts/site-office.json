@@ -1,0 +1,23 @@
+{
+  "format": "evac-sim-layout/1",
+  "kind": "site",
+  "id": "site-office",
+  "name": "Office Campus",
+  "desc": "Office wings around a central atrium; people evacuate from the grounds between buildings.",
+  "tags": ["outdoor","corporate campus"],
+  "units": "m",
+  "buildings": [
+    {"label":"Wing A","x":-10,"z":-8,"w":10,"d":4,"h":8,"color":"#2f3a6e"},
+    {"label":"Wing B","x":10,"z":-8,"w":10,"d":4,"h":8,"color":"#2f3a6e"},
+    {"label":"Atrium","x":0,"z":-2,"w":6,"d":6,"h":12,"color":"#3d2f6e"},
+    {"label":"Annex","x":-10,"z":8,"w":8,"d":4,"h":6,"color":"#2f3a6e"},
+    {"label":"Annex B","x":10,"z":8,"w":8,"d":4,"h":6,"color":"#2f3a6e"},
+    {"label":"Lobby","x":0,"z":-14,"w":14,"d":3,"h":5,"color":"#1e2a4e"}
+  ],
+  "exits": [
+    {"x":-22,"z":0,"label":"Exit 1"},
+    {"x":22,"z":0,"label":"Exit 2"},
+    {"x":0,"z":-24,"label":"Exit 3"},
+    {"x":0,"z":22,"label":"Exit 4"}
+  ]
+}
