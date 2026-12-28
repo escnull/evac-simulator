@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "npx --yes serve@14 -l 3000 .",
     "start": "npx --yes serve@14 -l 3000 .",
-    "test": "node --test"
+    "test": "node --test",
+    "validate": "node validation/run.js"
   },
   "license": "UNLICENSED"
 }

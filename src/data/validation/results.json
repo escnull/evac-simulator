@@ -1,0 +1,1242 @@
+{
+  "format": "evac-sim-validation-results/1",
+  "generatedAt": "2026-12-28",
+  "seeds": 20,
+  "panicLevel": 3,
+  "jamSeconds": 60,
+  "cases": [
+    {
+      "id": "a1",
+      "people": 246,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "leftBehind": 93.3
+        },
+        "body": {
+          "runs": 20,
+          "finished": 8,
+          "mean": 137.7,
+          "min": 118.5,
+          "max": 156.5,
+          "leftBehind": 69,
+          "exits": [
+            88.2,
+            50.8,
+            65.7
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 77.9,
+          "min": 66.5,
+          "max": 90.8,
+          "leftBehind": 0
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 92.7,
+          "min": 81.9,
+          "max": 109.2,
+          "leftBehind": 0
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 104,
+          "min": 92.3,
+          "max": 123.9,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 19,
+        "mean": 103.5,
+        "min": 58.1,
+        "max": 126.1,
+        "leftBehind": 57,
+        "exits": [
+          66,
+          98.5,
+          78.8
+        ]
+      }
+    },
+    {
+      "id": "a2",
+      "people": 171,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "leftBehind": 63.4
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 74.3,
+          "min": 64.5,
+          "max": 85.4,
+          "leftBehind": 0,
+          "exits": [
+            87.6,
+            83.4
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 54.5,
+          "min": 51.4,
+          "max": 56.8,
+          "leftBehind": 0
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 71,
+          "min": 69.4,
+          "max": 73.2,
+          "leftBehind": 0
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 80.9,
+          "min": 78.5,
+          "max": 83.6,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 72,
+        "min": 56.7,
+        "max": 86.5,
+        "leftBehind": 0,
+        "exits": [
+          91.2,
+          79.8
+        ]
+      }
+    },
+    {
+      "id": "c1",
+      "people": 192,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "leftBehind": 81.2
+        },
+        "body": {
+          "runs": 20,
+          "finished": 19,
+          "mean": 99.4,
+          "min": 70.6,
+          "max": 137.3,
+          "leftBehind": 49,
+          "exits": [
+            46.2,
+            47.5,
+            44.8,
+            51.1
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 63.5,
+          "min": 43.6,
+          "max": 79,
+          "leftBehind": 0
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 81.6,
+          "min": 67.9,
+          "max": 91.9,
+          "leftBehind": 0
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 95.3,
+          "min": 70.2,
+          "max": 109.3,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 87.9,
+        "min": 68,
+        "max": 142.5,
+        "leftBehind": 0,
+        "exits": [
+          46.5,
+          47.4,
+          47.4,
+          50.8
+        ]
+      }
+    },
+    {
+      "id": "c2",
+      "people": 186,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "leftBehind": 88.1
+        },
+        "body": {
+          "runs": 20,
+          "finished": 2,
+          "mean": 161,
+          "min": 147.1,
+          "max": 174.9,
+          "leftBehind": 78.4,
+          "exits": [
+            92.3,
+            23.1
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 85.3,
+          "min": 80.8,
+          "max": 88.4,
+          "leftBehind": 0
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 101.7,
+          "min": 99.5,
+          "max": 106,
+          "leftBehind": 0
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 117.7,
+          "min": 113.7,
+          "max": 122,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 6,
+        "mean": 221,
+        "min": 162,
+        "max": 309.7,
+        "leftBehind": 56.3,
+        "exits": [
+          94.2,
+          52.5
+        ]
+      }
+    },
+    {
+      "id": "c3",
+      "people": 61,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "leftBehind": 21.9
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 45.6,
+          "min": 29.3,
+          "max": 70.4,
+          "leftBehind": 0,
+          "exits": [
+            30.7,
+            30.3
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 30.2,
+          "min": 22,
+          "max": 36.2,
+          "leftBehind": 0
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 47.6,
+          "min": 42.2,
+          "max": 50.9,
+          "leftBehind": 0
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 52.1,
+          "min": 38.7,
+          "max": 56.6,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 32.2,
+        "min": 16.4,
+        "max": 60.4,
+        "leftBehind": 0,
+        "exits": [
+          31.4,
+          29.6
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "people": 100,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 14,
+          "mean": 78.4,
+          "min": 47.9,
+          "max": 160.7,
+          "leftBehind": 31.7
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 41.2,
+          "min": 34,
+          "max": 55.6,
+          "leftBehind": 0,
+          "exits": [
+            57.7,
+            42.4
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 41.9,
+          "min": 37.9,
+          "max": 47.4,
+          "leftBehind": 0
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 58.2,
+          "min": 53.6,
+          "max": 64.8,
+          "leftBehind": 0
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 66,
+          "min": 61.4,
+          "max": 72.2,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 54,
+        "min": 47,
+        "max": 66,
+        "leftBehind": 0,
+        "exits": [
+          45.5,
+          54.6
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "people": 126,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 7,
+          "mean": 88.7,
+          "min": 65.6,
+          "max": 161.3,
+          "leftBehind": 36.9
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 50.4,
+          "min": 46.3,
+          "max": 57.2,
+          "leftBehind": 0,
+          "exits": [
+            77.3,
+            48.8
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 63,
+          "min": 58.9,
+          "max": 70.2,
+          "leftBehind": 0
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 78,
+          "min": 72.2,
+          "max": 87.1,
+          "leftBehind": 0
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 89.7,
+          "min": 83.3,
+          "max": 100,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 65.4,
+        "min": 53.3,
+        "max": 77.3,
+        "leftBehind": 0,
+        "exits": [
+          58.9,
+          67.1
+        ]
+      }
+    },
+    {
+      "id": "bar",
+      "people": 152,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 3,
+          "mean": 174.9,
+          "min": 164,
+          "max": 184.6,
+          "leftBehind": 90.2
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 103.9,
+          "min": 93.8,
+          "max": 116.3,
+          "leftBehind": 0,
+          "exits": [
+            152
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 103.9,
+          "min": 93.8,
+          "max": 116.3,
+          "leftBehind": 0,
+          "exits": [
+            152
+          ],
+          "same": true
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 144.5,
+          "min": 138.4,
+          "max": 153,
+          "leftBehind": 0
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 164.1,
+          "min": 156.1,
+          "max": 174.8,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 102.8,
+        "min": 97.5,
+        "max": 109.6,
+        "leftBehind": 0,
+        "exits": [
+          152
+        ]
+      }
+    },
+    {
+      "id": "lichow",
+      "people": 82,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "leftBehind": 64.3
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 93.7,
+          "min": 82.3,
+          "max": 105.3,
+          "leftBehind": 0,
+          "exits": [
+            82
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 93.7,
+          "min": 82.3,
+          "max": 105.3,
+          "leftBehind": 0,
+          "exits": [
+            82
+          ],
+          "same": true
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 93.7,
+          "min": 82.3,
+          "max": 105.3,
+          "leftBehind": 0,
+          "exits": [
+            82
+          ],
+          "same": true
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 106.6,
+          "min": 91,
+          "max": 128.7,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 87.6,
+        "min": 81.4,
+        "max": 108.3,
+        "leftBehind": 0,
+        "exits": [
+          82
+        ]
+      }
+    },
+    {
+      "id": "zhang",
+      "people": 60,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 2,
+          "mean": 128.3,
+          "min": 104.2,
+          "max": 152.3,
+          "leftBehind": 44.2
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 54.6,
+          "min": 48.3,
+          "max": 61.6,
+          "leftBehind": 0,
+          "exits": [
+            60
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 54.6,
+          "min": 48.3,
+          "max": 61.6,
+          "leftBehind": 0,
+          "exits": [
+            60
+          ],
+          "same": true
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 54.6,
+          "min": 48.3,
+          "max": 61.6,
+          "leftBehind": 0,
+          "exits": [
+            60
+          ],
+          "same": true
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 65.4,
+          "min": 57.5,
+          "max": 72.7,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 50.4,
+        "min": 46.9,
+        "max": 54.1,
+        "leftBehind": 0,
+        "exits": [
+          60
+        ]
+      }
+    },
+    {
+      "id": "e10a",
+      "people": 24,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 15,
+          "mean": 25.7,
+          "min": 12.3,
+          "max": 78.4,
+          "leftBehind": 11
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 11.2,
+          "min": 7.4,
+          "max": 24.6,
+          "leftBehind": 0,
+          "exits": [
+            11.1,
+            13
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 13.2,
+          "min": 9.5,
+          "max": 18.6,
+          "leftBehind": 0
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 13.2,
+          "min": 9.5,
+          "max": 18.6,
+          "leftBehind": 0,
+          "same": true
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 17.2,
+          "min": 12.9,
+          "max": 23.8,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 9.5,
+        "min": 7.8,
+        "max": 13.5,
+        "leftBehind": 0,
+        "exits": [
+          11.3,
+          12.8
+        ]
+      }
+    },
+    {
+      "id": "e10b",
+      "people": 26,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 4,
+          "mean": 138.3,
+          "min": 101.8,
+          "max": 210.5,
+          "leftBehind": 15.8
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 33.6,
+          "min": 22.2,
+          "max": 41.1,
+          "leftBehind": 0,
+          "exits": [
+            26
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 33.6,
+          "min": 22.2,
+          "max": 41.1,
+          "leftBehind": 0,
+          "exits": [
+            26
+          ],
+          "same": true
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 33.6,
+          "min": 22.2,
+          "max": 41.1,
+          "leftBehind": 0,
+          "exits": [
+            26
+          ],
+          "same": true
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 40.7,
+          "min": 27.2,
+          "max": 49.8,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 27.4,
+        "min": 19.7,
+        "max": 40.9,
+        "leftBehind": 0,
+        "exits": [
+          26
+        ]
+      }
+    },
+    {
+      "id": "e14a",
+      "people": 21,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 19,
+          "mean": 15.9,
+          "min": 6.4,
+          "max": 75,
+          "leftBehind": 14
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 7.8,
+          "min": 5.7,
+          "max": 12.2,
+          "leftBehind": 0,
+          "exits": [
+            10.2,
+            10.9
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 7.9,
+          "min": 6.1,
+          "max": 9.1,
+          "leftBehind": 0
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 7.9,
+          "min": 6.1,
+          "max": 9.1,
+          "leftBehind": 0,
+          "same": true
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 9.2,
+          "min": 6.5,
+          "max": 11.8,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 7.5,
+        "min": 5.7,
+        "max": 10.3,
+        "leftBehind": 0,
+        "exits": [
+          10,
+          11
+        ]
+      }
+    },
+    {
+      "id": "e14b",
+      "people": 34,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 10,
+          "mean": 43.6,
+          "min": 17.1,
+          "max": 87.1,
+          "leftBehind": 13.2
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 18.6,
+          "min": 9.2,
+          "max": 39.5,
+          "leftBehind": 0,
+          "exits": [
+            15.9,
+            18.1
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 9.8,
+          "min": 8.4,
+          "max": 11.6,
+          "leftBehind": 0
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 9.8,
+          "min": 8.4,
+          "max": 11.6,
+          "leftBehind": 0,
+          "same": true
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 12,
+          "min": 9.3,
+          "max": 19.4,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 16.8,
+        "min": 9.6,
+        "max": 35,
+        "leftBehind": 0,
+        "exits": [
+          16.1,
+          17.9
+        ]
+      }
+    },
+    {
+      "id": "e15",
+      "people": 16,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 14,
+          "mean": 42.1,
+          "min": 16.1,
+          "max": 121.4,
+          "leftBehind": 10.2
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 12.3,
+          "min": 8.2,
+          "max": 17.4,
+          "leftBehind": 0,
+          "exits": [
+            16
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 12.3,
+          "min": 8.2,
+          "max": 17.4,
+          "leftBehind": 0,
+          "exits": [
+            16
+          ],
+          "same": true
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 12.3,
+          "min": 8.2,
+          "max": 17.4,
+          "leftBehind": 0,
+          "exits": [
+            16
+          ],
+          "same": true
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 16.2,
+          "min": 10.9,
+          "max": 24.3,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 12.1,
+        "min": 8.9,
+        "max": 16.9,
+        "leftBehind": 0,
+        "exits": [
+          16
+        ]
+      }
+    },
+    {
+      "id": "e17",
+      "people": 27,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 2,
+          "mean": 85.2,
+          "min": 75.3,
+          "max": 95.1,
+          "leftBehind": 14.4
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 35.5,
+          "min": 28.1,
+          "max": 47.1,
+          "leftBehind": 0,
+          "exits": [
+            27
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 35.5,
+          "min": 28.1,
+          "max": 47.1,
+          "leftBehind": 0,
+          "exits": [
+            27
+          ],
+          "same": true
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 35.5,
+          "min": 28.1,
+          "max": 47.1,
+          "leftBehind": 0,
+          "exits": [
+            27
+          ],
+          "same": true
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 43.6,
+          "min": 33.3,
+          "max": 59.7,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 31,
+        "min": 23.5,
+        "max": 38.4,
+        "leftBehind": 0,
+        "exits": [
+          27
+        ]
+      }
+    },
+    {
+      "id": "c112",
+      "people": 14,
+      "steps": {
+        "shipped": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 11.2,
+          "min": 8.3,
+          "max": 20.2,
+          "leftBehind": 0
+        },
+        "body": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 8.7,
+          "min": 7.4,
+          "max": 10.6,
+          "leftBehind": 0,
+          "exits": [
+            14
+          ]
+        },
+        "exits": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 8.7,
+          "min": 7.4,
+          "max": 10.6,
+          "leftBehind": 0,
+          "exits": [
+            14
+          ],
+          "same": true
+        },
+        "delay": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 8.7,
+          "min": 7.4,
+          "max": 10.6,
+          "leftBehind": 0,
+          "exits": [
+            14
+          ],
+          "same": true
+        },
+        "speed": {
+          "runs": 20,
+          "finished": 20,
+          "mean": 10.4,
+          "min": 8.7,
+          "max": 15.3,
+          "leftBehind": 0
+        }
+      },
+      "doorsMoved": {
+        "runs": 20,
+        "finished": 20,
+        "mean": 9.1,
+        "min": 7.7,
+        "max": 11.4,
+        "leftBehind": 0,
+        "exits": [
+          14
+        ]
+      }
+    }
+  ],
+  "doorFlow": [
+    {
+      "w": 0.8,
+      "shipped": {
+        "flow": null,
+        "finished": 0,
+        "runs": 20
+      },
+      "body": {
+        "flow": 0.82,
+        "finished": 20,
+        "runs": 20
+      }
+    },
+    {
+      "w": 0.9,
+      "shipped": {
+        "flow": null,
+        "finished": 0,
+        "runs": 20
+      },
+      "body": {
+        "flow": 0.98,
+        "finished": 20,
+        "runs": 20
+      }
+    },
+    {
+      "w": 1,
+      "shipped": {
+        "flow": null,
+        "finished": 2,
+        "runs": 20
+      },
+      "body": {
+        "flow": 1.06,
+        "finished": 20,
+        "runs": 20
+      }
+    },
+    {
+      "w": 1.1,
+      "shipped": {
+        "flow": null,
+        "finished": 2,
+        "runs": 20
+      },
+      "body": {
+        "flow": 1.03,
+        "finished": 20,
+        "runs": 20
+      }
+    },
+    {
+      "w": 1.2,
+      "shipped": {
+        "flow": null,
+        "finished": 15,
+        "runs": 20
+      },
+      "body": {
+        "flow": 1.09,
+        "finished": 20,
+        "runs": 20
+      }
+    },
+    {
+      "w": 1.4,
+      "shipped": {
+        "flow": 1.03,
+        "finished": 20,
+        "runs": 20
+      },
+      "body": {
+        "flow": 1.17,
+        "finished": 20,
+        "runs": 20
+      }
+    },
+    {
+      "w": 1.6,
+      "shipped": {
+        "flow": 1.09,
+        "finished": 20,
+        "runs": 20
+      },
+      "body": {
+        "flow": 1.16,
+        "finished": 20,
+        "runs": 20
+      }
+    },
+    {
+      "w": 1.8,
+      "shipped": {
+        "flow": 1.16,
+        "finished": 20,
+        "runs": 20
+      },
+      "body": {
+        "flow": 1.23,
+        "finished": 20,
+        "runs": 20
+      }
+    },
+    {
+      "w": 2.1,
+      "shipped": {
+        "flow": 1.19,
+        "finished": 20,
+        "runs": 20
+      },
+      "body": {
+        "flow": 1.19,
+        "finished": 20,
+        "runs": 20
+      }
+    },
+    {
+      "w": 2.4,
+      "shipped": {
+        "flow": 1.28,
+        "finished": 20,
+        "runs": 20
+      },
+      "body": {
+        "flow": 1.28,
+        "finished": 20,
+        "runs": 20
+      }
+    }
+  ]
+}

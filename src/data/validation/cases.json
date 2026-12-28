@@ -1,0 +1,97 @@
+{
+  "format": "evac-sim-validation-cases/1",
+  "sources": {
+    "spearpoint": {
+      "short": "Spearpoint & Xiang, 2011",
+      "title": "Calculating Evacuation Times from Lecture Theatre Type Rooms Using a Network Model",
+      "where": "Fire Safety Science 10, pp. 599-612",
+      "url": "https://publications.iafss.org/publications/fss/10/599/view/fss_10-599.pdf"
+    },
+    "boyce": {
+      "short": "Boyce, McConnell & Shields",
+      "title": "Evacuation response behaviour in unannounced evacuation of licensed premises",
+      "where": "Fire and Materials (accepted manuscript)",
+      "url": "https://core.ac.uk/download/329002364.pdf"
+    },
+    "seyfried": {
+      "short": "Seyfried et al., 2009",
+      "title": "New insights into pedestrian flow through bottlenecks",
+      "where": "Transportation Science 43(3), Table 2",
+      "url": "https://arxiv.org/pdf/physics/0702004"
+    },
+    "shoulders": {
+      "short": "Gao et al., 2026",
+      "title": "Data-Driven Hybrid Evacuation Analysis of University Buildings Incorporating Emergency States and Personal Characteristics",
+      "where": "Buildings 16(24), 5031",
+      "url": "https://www.mdpi.com/2075-5309/16/24/5031"
+    },
+    "poulos": {
+      "short": "Poulos et al., 2018",
+      "title": "Validation of an agent-based building evacuation model with a school drill",
+      "where": "Transportation Research Part C, Table 1",
+      "url": "https://ajpoulos.github.io/assets/pdf/Poulos_et_at_2018_TRPC.pdf"
+    }
+  },
+  "walkingSpeed": {
+    "note": "Adult walking speed, Weibull distribution with mean 1.34 m/s",
+    "shape": 10.14, "scale": 1.41, "source": "poulos"
+  },
+  "bodyWidth": {
+    "note": "Mean shoulder width of 129 students (90 women 0.3795 m, 39 men 0.4534 m): 0.40 m",
+    "radius": 0.2, "source": "shoulders"
+  },
+  "groups": {
+    "unannounced": "Unannounced evacuations",
+    "instructed": "Classroom trials"
+  },
+  "cases": [
+    { "id": "a1", "group": "unannounced", "name": "Lecture theatre A1", "place": "University of Canterbury", "size": [20, 16],
+      "exits": [{"at":"front","w":1.65,"used":105},{"at":"side","w":1.65,"used":78},{"at":"rear","w":0.85,"used":63}],
+      "seconds": 114, "delay": {"seconds":14,"basis":"measured"}, "source": "spearpoint" },
+    { "id": "a2", "group": "unannounced", "name": "Lecture theatre A2", "place": "University of Canterbury", "size": [15, 11],
+      "exits": [{"at":"front","w":1.8,"used":122},{"at":"rear","w":1.05,"used":49}],
+      "seconds": 101, "delay": {"seconds":18,"basis":"assumed"}, "source": "spearpoint" },
+    { "id": "c1", "group": "unannounced", "name": "Lecture theatre C1", "place": "University of Canterbury", "size": [20, 19],
+      "exits": [{"at":"front-right","w":1.45,"used":66},{"at":"front-left","w":1.45,"used":54},{"at":"rear-right","w":0.74,"used":38},{"at":"rear-left","w":0.74,"used":34}],
+      "seconds": 96, "delay": {"seconds":22,"basis":"measured"}, "source": "spearpoint" },
+    { "id": "c2", "group": "unannounced", "name": "Lecture theatre C2", "place": "University of Canterbury", "size": [17, 15],
+      "exits": [{"at":"front","w":1.45,"used":155},{"at":"rear","w":0.74,"used":31}],
+      "seconds": 117, "delay": {"seconds":18,"basis":"assumed"}, "source": "spearpoint" },
+    { "id": "c3", "group": "unannounced", "name": "Lecture theatre C3", "place": "University of Canterbury", "size": [17, 15],
+      "exits": [{"at":"front","w":1.45,"used":53},{"at":"rear","w":0.74,"used":8}],
+      "seconds": 73, "delay": {"seconds":18,"basis":"assumed"}, "source": "spearpoint" },
+    { "id": "s2", "group": "unannounced", "name": "Lecture theatre S2", "place": "University of Canterbury", "size": [13, 12],
+      "exits": [{"at":"front","w":1.45,"used":56},{"at":"middle","w":0.97,"used":44}],
+      "seconds": 77, "delay": {"seconds":18,"basis":"assumed"}, "source": "spearpoint" },
+    { "id": "s4", "group": "unannounced", "name": "Lecture theatre S4", "place": "University of Canterbury", "size": [15, 12],
+      "exits": [{"at":"front","w":1.45,"used":63},{"at":"middle","w":0.97,"used":63}],
+      "seconds": 91, "delay": {"seconds":18,"basis":"assumed"}, "source": "spearpoint" },
+    { "id": "bar", "group": "unannounced", "name": "Bar function room", "place": "Licensed premises, 12:15 am", "size": [10, 7.5],
+      "sizeNote": "Area is published (75 m2); the 10 x 7.5 m shape is assumed.",
+      "exits": [{"at":"front","w":1.2,"used":152}],
+      "seconds": 394, "delay": {"seconds":42,"basis":"first person out"}, "source": "boyce" },
+
+    { "id": "lichow", "group": "instructed", "name": "Classroom, Li & Chow", "place": "Published trial", "size": [10.5, 15],
+      "exits": [{"at":"front","w":0.9,"used":82}], "seconds": 66.5, "source": "spearpoint" },
+    { "id": "zhang", "group": "instructed", "name": "Classroom, Zhang et al.", "place": "Published trial", "size": [7.1, 6.5],
+      "exits": [{"at":"front","w":1.1,"used":60}], "seconds": 37, "source": "spearpoint" },
+    { "id": "e10a", "group": "instructed", "name": "Room E10, both doors", "place": "University of Canterbury", "size": [10, 6.5],
+      "exits": [{"at":"front","w":0.78,"used":8},{"at":"rear","w":0.78,"used":16}], "seconds": 22, "source": "spearpoint" },
+    { "id": "e10b", "group": "instructed", "name": "Room E10, one door", "place": "University of Canterbury", "size": [10, 6.5],
+      "exits": [{"at":"front","w":0.78,"used":26}], "seconds": 30, "source": "spearpoint" },
+    { "id": "e14a", "group": "instructed", "name": "Room E14, first group", "place": "University of Canterbury", "size": [6, 9],
+      "exits": [{"at":"front","w":1.38,"used":9},{"at":"rear","w":0.78,"used":12}], "seconds": 17, "source": "spearpoint" },
+    { "id": "e14b", "group": "instructed", "name": "Room E14, second group", "place": "University of Canterbury", "size": [6, 9],
+      "exits": [{"at":"front","w":1.38,"used":22},{"at":"rear","w":0.78,"used":12}], "seconds": 26, "source": "spearpoint" },
+    { "id": "e15", "group": "instructed", "name": "Room E15", "place": "University of Canterbury", "size": [7, 5],
+      "exits": [{"at":"front","w":0.78,"used":16}], "seconds": 21, "source": "spearpoint" },
+    { "id": "e17", "group": "instructed", "name": "Room E17", "place": "University of Canterbury", "size": [7.9, 5.2],
+      "exits": [{"at":"front","w":0.78,"used":27}], "seconds": 28, "source": "spearpoint" },
+    { "id": "c112", "group": "instructed", "name": "Room C112", "place": "University of Canterbury", "size": [9, 8],
+      "exits": [{"at":"front","w":0.89,"used":14}], "seconds": 20, "source": "spearpoint" }
+  ],
+  "doorFlow": {
+    "lab": { "source": "seyfried", "people": 60, "note": "60 people walking through a 2.8 m long bottleneck, no pushing",
+      "points": [[0.8,1.61],[0.9,1.86],[1.0,1.90],[1.1,1.93],[1.2,1.97]] }
+  }
+}
