@@ -51,7 +51,7 @@ export function drawPlan(ctx, W, H, plan, colors, opts = {}) {
   plan.exits.slice(0, n).forEach(e => {
     ctx.beginPath();
     ctx.arc(t.x(e.x), t.y(e.z), r, 0, Math.PI * 2);
-    ctx.fillStyle = colors.exit;
+    ctx.fillStyle = e.closed ? colors.exitClosed : colors.exit;
     ctx.fill();
   });
   return t;

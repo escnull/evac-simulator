@@ -5,7 +5,10 @@
  * plus left/right legs and arms. Limbs pivot at the hip and shoulder so they
  * can swing in a walk cycle. Figures are ~1.7 m tall (1 world unit = 1 m),
  * face their direction of travel, and lie down when they become casualties.
+ * Wheelchairs, sticks, crutches and walking frames are extra instanced meshes.
  */
+
+import { MOBILITY } from '../config/occupants.js';
 
 const HIP_Y = 0.86, HIP_X = 0.095;
 const SHOULDER_Y = 1.42, SHOULDER_X = 0.215;
@@ -57,8 +60,50 @@ function limbGeometry(length, rTop, rBottom) {
   return merge([g, end]);
 }
 
-export function createHumanoids(count, scene) {
-  const n = Math.max(1, count);
+/** Wheelchair, centred on its user: seat, back, two big wheels and footrest. */
+function chairGeometry() {
+  const seat = new THREE.BoxGeometry(0.46, 0.06, 0.46); seat.translate(0, 0.46, 0.05);
+  const back = new THREE.BoxGeometry(0.46, 0.5, 0.05); back.translate(0, 0.74, -0.2);
+  const foot = new THREE.BoxGeometry(0.36, 0.04, 0.16); foot.translate(0, 0.1, 0.52);
+  const parts = [seat, back, foot];
+  for (const side of [-1, 1]) {
+    const wheel = new THREE.TorusGeometry(0.29, 0.03, 6, 18); wheel.rotateY(Math.PI / 2); wheel.translate(side * 0.29, 0.31, -0.04);
+    const caster = new THREE.CylinderGeometry(0.07, 0.07, 0.04, 10); caster.rotateZ(Math.PI / 2); caster.translate(side * 0.22, 0.08, 0.36);
+    parts.push(wheel, caster);
+  }
+  return merge(parts);
+}
+
+/** Walking stick(s) held at arm's length; `sides` is [1] or [-1, 1]. */
+function stickGeometry(sides, height) {
+  return merge(sides.map(side => {
+    const g = new THREE.CylinderGeometry(0.018, 0.018, height, 6);
+    g.translate(side * 0.3, height / 2, 0.16);
+    return g;
+  }));
+}
+
+/** Walking frame held in front. */
+function frameGeometry() {
+  const parts = [];
+  for (const x of [-0.26, 0.26]) for (const z of [0.2, 0.55]) {
+    const leg = new THREE.CylinderGeometry(0.018, 0.018, 0.86, 6); leg.translate(x, 0.43, z); parts.push(leg);
+  }
+  for (const x of [-0.26, 0.26]) { const rail = new THREE.BoxGeometry(0.035, 0.035, 0.4); rail.translate(x, 0.86, 0.37); parts.push(rail); }
+  const bar = new THREE.BoxGeometry(0.52, 0.035, 0.035); bar.translate(0, 0.7, 0.55); parts.push(bar);
+  return merge(parts);
+}
+
+const AID_GEOMETRY = {
+  chair: chairGeometry,
+  stick: () => stickGeometry([1], 0.85),
+  crutches: () => stickGeometry([-1, 1], 1.15),
+  frame: frameGeometry,
+};
+const SEAT_DROP = 0.38; // how much lower the hips are when seated
+
+export function createHumanoids(people, scene) {
+  const n = Math.max(1, people.length);
   const material = new THREE.MeshLambertMaterial();
   const parts = {
     body: bodyGeometry(),
@@ -79,6 +124,23 @@ export function createHumanoids(count, scene) {
     m.frustumCulled = false;
     scene.add(m);
     meshes[key] = m;
+  }
+
+  // One extra instanced mesh per kind of walking aid in use.
+  const aidMaterial = new THREE.MeshLambertMaterial({ color: 0x6b7280 });
+  const aids = {}, aidSlot = new Map();
+  for (const a of people) {
+    const kind = MOBILITY[a.mobility].aid;
+    if (!kind) continue;
+    aids[kind] ??= { count: 0, mesh: null };
+    aidSlot.set(a.id, aids[kind].count++);
+  }
+  for (const [kind, aid] of Object.entries(aids)) {
+    aid.mesh = new THREE.InstancedMesh(AID_GEOMETRY[kind](), aidMaterial, aid.count);
+    aid.mesh.castShadow = true;
+    aid.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    aid.mesh.frustumCulled = false;
+    scene.add(aid.mesh);
   }
 
   // Per-agent animation state (render-only; never fed back into the simulation).
@@ -115,8 +177,11 @@ export function createHumanoids(count, scene) {
     for (let i = 0; i < agents.length; i++) {
       const a = agents[i];
       const st = stateOf(a);
+      const kind = MOBILITY[a.mobility].aid;
+      const aidMesh = kind && aids[kind].mesh, slot = aidSlot.get(a.id);
       if (st === 'evacuated') {
         for (const m of Object.values(meshes)) m.setMatrixAt(i, zero);
+        aidMesh?.setMatrixAt(slot, zero);
         lastX[i] = NaN;
         continue;
       }
@@ -138,6 +203,7 @@ export function createHumanoids(count, scene) {
       q.setFromAxisAngle(yAxis, heading[i]);
       if (st === 'casualty') {
         // Lying on the ground.
+        aidMesh?.setMatrixAt(slot, zero);
         base.compose(pos.set(a.x, h + 0.16, a.z), q, one);
         base.multiply(tmp.makeRotationX(-Math.PI / 2));
         meshes.body.setMatrixAt(i, base);
@@ -145,8 +211,19 @@ export function createHumanoids(count, scene) {
         limb(meshes.legR, i, HIP_X, HIP_Y, -0.1);
         limb(meshes.armL, i, -SHOULDER_X, SHOULDER_Y, 0.4);
         limb(meshes.armR, i, SHOULDER_X, SHOULDER_Y, -0.3);
+      } else if (kind === 'chair') {
+        base.compose(pos.set(a.x, h, a.z), q, one);
+        aidMesh.setMatrixAt(slot, base);
+        base.compose(pos.set(a.x, h - SEAT_DROP, a.z), q, one);
+        meshes.body.setMatrixAt(i, base);
+        limb(meshes.legL, i, -HIP_X, HIP_Y, -1.05);
+        limb(meshes.legR, i, HIP_X, HIP_Y, -1.05);
+        const push = Math.sin(walk[i]) * Math.min(1, speed) * 0.3;
+        limb(meshes.armL, i, -SHOULDER_X, SHOULDER_Y, -0.5 + push);
+        limb(meshes.armR, i, SHOULDER_X, SHOULDER_Y, -0.5 + push);
       } else {
         base.compose(pos.set(a.x, h, a.z), q, one);
+        aidMesh?.setMatrixAt(slot, base);
         meshes.body.setMatrixAt(i, base);
         const amp = Math.min(1, speed / 1.2);
         const s = Math.sin(walk[i]) * amp;
@@ -164,6 +241,7 @@ export function createHumanoids(count, scene) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
+    for (const aid of Object.values(aids)) aid.mesh.instanceMatrix.needsUpdate = true;
   }
 
   return { meshes, update };

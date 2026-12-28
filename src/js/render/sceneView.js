@@ -9,6 +9,7 @@
  */
 import { TERRAIN_GRID } from '../core/constants.js';
 import { HAZARD_TYPES, DEFAULT_MINIMAP_RGB } from '../config/hazardTypes.js';
+import { MOBILITY } from '../config/occupants.js';
 import { agentState } from '../sim/agents.js';
 import { colormapHex } from '../utils/colormap.js';
 import { createHumanoids } from './humanoid.js';
@@ -150,7 +151,7 @@ export function createSceneView(sim, theme) {
   }
 
   // ── People ───────────────────────────────────────────────────
-  const people = createHumanoids(sim.agents.length, scene);
+  const people = createHumanoids(sim.agents, scene);
 
   // ── Hazard particles (fire / explosion embers, gas puffs) ────
   const particles = createParticles(hzCfg.particles, hz.type, indoor ? 0.6 : 1);
@@ -182,14 +183,16 @@ export function createSceneView(sim, theme) {
     refs.obstacles.forEach(m => {
       const o = m.userData.obstacle;
       if (o.type === 'wall') m.material.color.setHex(t.wall);
+      else if (o.type === 'door') m.material.color.setHex(t.door);
       else if (o.type === 'building') m.material.color.setHex(t.building).lerp(tint.setHex(o.color || 0x3d2f6e), 0.08);
       else m.material.color.setHex(t.furniture[o.type] ?? t.furniture.default);
     });
     refs.edges.forEach(e => e.material.color.setHex(e.userData.type === 'wall' ? t.wallEdge : t.buildingEdge));
     refs.exits.forEach(x => {
-      x.pad.material.color.setHex(t.exit);
-      x.ring.material.color.setHex(t.exit);
-      if (x.threshold) x.threshold.material.color.setHex(t.exit);
+      const c = x.e.closed ? t.exitClosed : t.exit;
+      x.pad.material.color.setHex(c);
+      x.ring.material.color.setHex(c);
+      if (x.threshold) x.threshold.material.color.setHex(c);
     });
     rebuildLabels();
   }
@@ -213,7 +216,7 @@ export function createSceneView(sim, theme) {
       }
     }
     world.exits.forEach((e, i) => {
-      const s = createLabel(indoor ? `EXIT ${i + 1} · ${e.label}` : `EXIT ${i + 1}`, { bg: t.exitSign, fg: '#ffffff', border: 'rgba(0,0,0,0.15)' }, indoor ? 0.6 : 0.75);
+      const s = createLabel(indoor ? `EXIT ${i + 1} · ${e.label}${e.closed ? ' · CLOSED' : ''}` : `EXIT ${i + 1}${e.closed ? ' · CLOSED' : ''}`, { bg: e.closed ? t.exitClosedSign : t.exitSign, fg: '#ffffff', border: 'rgba(0,0,0,0.15)' }, indoor ? 0.6 : 0.75);
       const x = indoor ? e.doorX : e.x, z = indoor ? e.doorZ : e.z;
       s.position.set(x, terrain.heightAt(x, z) + (indoor ? 2.9 : 2.6), z);
       labels.add(s);
@@ -222,8 +225,10 @@ export function createSceneView(sim, theme) {
   }
 
   // ── Per-frame sync ───────────────────────────────────────────
+  const stateOf = a => agentState(a, sim);
   function agentColor(a, st) {
     if (st === 'casualty' || display.colorBy === 'state') return currentTheme.agents[st];
+    if (display.colorBy === 'mobility') return currentTheme.mobility[mobilityGroup(a.mobility)];
     if (display.colorBy === 'density') return colormapHex(a.density / AGENT_SCALES.density.max[world.kind]);
     return colormapHex(Math.hypot(a.vx, a.vz) / AGENT_SCALES.speed.max);
   }
@@ -236,7 +241,7 @@ export function createSceneView(sim, theme) {
    * @param fxTime    seconds of unpaused time (drives idle sway and particles)
    */
   function update(realTime, fxTime) {
-    people.update(sim.agents, terrain.heightAt, agentColor, agentState, fxTime);
+    people.update(sim.agents, terrain.heightAt, agentColor, stateOf, fxTime);
 
     if (display.floor !== 'off' && realTime - heatmapClock > 0.1) {
       heatmapClock = realTime;
@@ -289,6 +294,11 @@ export function createSceneView(sim, theme) {
     hazardCanvas: hazardOverlay.canvas,
     get heatmapMax() { return heatmapMax; },
   };
+}
+
+function mobilityGroup(m) {
+  if (m === 'none' || m === 'assisted') return m;
+  return MOBILITY[m].aid === 'chair' ? 'chair' : 'walking';
 }
 
 /** 1 m floor grid lines over a building footprint. */

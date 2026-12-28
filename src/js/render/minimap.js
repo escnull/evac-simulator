@@ -15,7 +15,7 @@ export function drawMinimap(canvas, sim, theme, hazardCanvas) {
     const off = document.createElement('canvas');
     off.width = W; off.height = H;
     drawPlan(off.getContext('2d'), W, H, world, {
-      bg: c.bg, floor: c.floor, wall: c.wall, furniture: c.furniture, fill: c.building, stroke: c.buildingStroke, exit: c.exit,
+      bg: c.bg, floor: c.floor, wall: c.wall, furniture: c.furniture, fill: c.building, stroke: c.buildingStroke, exit: c.exit, exitClosed: c.exitClosed,
     }, { t, exitRadius: world.scale.exitRadius });
     base = { sim, theme, canvas: off };
   }
@@ -32,7 +32,7 @@ export function drawMinimap(canvas, sim, theme, hazardCanvas) {
 
   const r = Math.max(1.2, Math.min(2, world.scale.agentRadius * t.s * 1.4));
   for (const a of sim.agents) {
-    const st = agentState(a);
+    const st = agentState(a, sim);
     if (st === 'evacuated') continue;
     ctx.beginPath();
     ctx.arc(t.x(a.x), t.y(a.z), r, 0, Math.PI * 2);

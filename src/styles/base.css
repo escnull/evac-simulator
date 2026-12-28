@@ -32,6 +32,12 @@
   --agent-moving: #2563eb;
   --agent-danger: #ea7a0c;
   --agent-casualty: #dc2626;
+  --agent-staying: #7c3aed;
+  --agent-help: #0e7490;
+  --mobility-none: #5b6472;
+  --mobility-walking: #b45309;
+  --mobility-chair: #2563eb;
+  --mobility-assisted: #0e7490;
   --exit-zone: #16a34a;
   --building: #d5dae1;
   --hazard-zone: rgb(255 45 45 / 0.45);
@@ -68,6 +74,12 @@
   --agent-moving: #60a5fa;
   --agent-danger: #f59e0b;
   --agent-casualty: #ef4444;
+  --agent-staying: #a78bfa;
+  --agent-help: #22d3ee;
+  --mobility-none: #a3acb9;
+  --mobility-walking: #fbbf24;
+  --mobility-chair: #60a5fa;
+  --mobility-assisted: #22d3ee;
   --exit-zone: #22c55e;
   --building: #3b424d;
   --hazard-zone: rgb(255 45 45 / 0.55);
