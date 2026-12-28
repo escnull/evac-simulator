@@ -6,6 +6,7 @@
   "desc": "Classrooms on both sides of a long corridor, with a lobby and library.",
   "tags": ["classrooms","long corridor","high occupancy"],
   "units": "m",
+  "occupancy": "school",
   "width": 48,
   "depth": 20,
   "walls": [
@@ -34,7 +35,7 @@
     {"x":-24,"z":0,"w":2,"label":"West doors"},
     {"x":24,"z":0,"w":2,"label":"East doors"},
     {"x":3,"z":10,"w":2.4,"label":"Main entrance"},
-    {"x":20,"z":10,"w":1.4,"label":"Library fire exit"}
+    {"x":20,"z":10,"w":1.4,"label":"Library fire exit","steps":true}
   ],
   "rooms": [
     {"name":"Class 101","rect":[-24,-10,-12,-1.5],"people":1.5},

@@ -7,8 +7,9 @@
  *   obstacles  [{ x, z, w, d, h, type, label? }]: axis-aligned boxes people
  *              can't enter (walls, furniture or whole buildings)
  *   rooms      [{ name, x1, z1, x2, z2, people }]: interiors only
- *   exits      [{ id, x, z, doorX, doorZ, w, label }]: (x, z) is the exit zone
- *              people walk to; (doorX, doorZ) is the opening in the wall
+ *   exits      [{ id, x, z, doorX, doorZ, frontX, frontZ, w, label, steps }]:
+ *              (x, z) is the exit zone people walk to; (doorX, doorZ) is the
+ *              opening in the wall; (frontX, frontZ) is just inside it
  */
 import { WORLD_SIZE } from '../core/constants.js';
 
@@ -20,6 +21,8 @@ export const WALL_HEIGHT = 2.4;
 export const OUTSIDE_MARGIN = 5;
 /** How far outside an exit door its exit zone sits. */
 const EXIT_OFFSET = 1.6;
+/** How far inside an exit door people stand when they reach it. */
+const DOOR_FRONT = 0.7;
 
 export function buildLayout(def) {
   return def.kind === 'interior' ? buildInterior(def) : buildSite(def);
@@ -35,7 +38,7 @@ function buildSite(def) {
     footprint: null,
     obstacles: def.buildings.map(b => ({ ...b, color: parseColor(b.color), type: 'building' })),
     rooms: [],
-    exits: def.exits.map((e, id) => ({ id, x: e.x, z: e.z, doorX: e.x, doorZ: e.z, w: 0, label: e.label ?? `Exit ${id + 1}` })),
+    exits: def.exits.map((e, id) => ({ id, x: e.x, z: e.z, doorX: e.x, doorZ: e.z, frontX: e.x, frontZ: e.z, w: 0, steps: !!e.steps, label: e.label ?? `Exit ${id + 1}` })),
   };
 }
 
@@ -62,6 +65,8 @@ function buildInterior(def) {
       id,
       x: e.x + nx * EXIT_OFFSET, z: e.z + nz * EXIT_OFFSET,
       doorX: e.x, doorZ: e.z, w: e.w,
+      frontX: e.x - nx * DOOR_FRONT, frontZ: e.z - nz * DOOR_FRONT,
+      steps: !!e.steps,
       label: e.label ?? `Exit ${id + 1}`,
     };
   });
@@ -114,6 +119,18 @@ export function cutOpenings([x1, z1, x2, z2], openings) {
   }
   if (hi > lo + 0.05) pieces.push([lo, hi]);
   return pieces.map(([a, b]) => (horizontal ? [a, line, b, line] : [line, a, line, b]));
+}
+
+/** The shut door filling an exit's opening. */
+export function doorBox(e) {
+  const inEastWestWall = Math.abs(e.x - e.doorX) > Math.abs(e.z - e.doorZ);
+  return {
+    x: e.doorX, z: e.doorZ,
+    w: inEastWestWall ? WALL_THICKNESS : e.w,
+    d: inEastWestWall ? e.w : WALL_THICKNESS,
+    h: WALL_HEIGHT * 0.9,
+    type: 'door',
+  };
 }
 
 function extend([x1, z1, x2, z2], e) {

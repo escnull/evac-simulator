@@ -6,6 +6,7 @@
   "desc": "Two-bed patient rooms along a ward corridor with a nurses' station.",
   "tags": ["patient rooms","corridor","beds"],
   "units": "m",
+  "occupancy": "hospital",
   "width": 40,
   "depth": 22,
   "walls": [

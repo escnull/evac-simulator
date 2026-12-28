@@ -15,6 +15,7 @@ All lengths are in **metres**. The plan is centred on the origin: **x** runs lef
 | `desc` | string | no | One-line description, up to 300 characters |
 | `tags` | string[] | no | Short labels shown on the card |
 | `units` | string | no | Only `"m"` is supported |
+| `occupancy` | string | no | Building type, used for realistic response times: `office` (default), `school`, `hospital`, `retail`, `assembly` or `hotel` |
 
 ## Interiors (`kind: "interior"`)
 
@@ -23,7 +24,7 @@ All lengths are in **metres**. The plan is centred on the origin: **x** runs lef
 | `width`, `depth` | number | yes | Footprint size, 4–200 m. The outer walls are added automatically. |
 | `walls` | `[x1, z1, x2, z2][]` | no | Interior wall segments. Must be horizontal or vertical and inside the footprint. |
 | `doors` | `{ x, z, w }[]` | no | Openings cut into a wall at (x, z), `w` = clear width 0.6–12 m. A door not on any wall is a warning. |
-| `exits` | `{ x, z, w, label? }[]` | yes (≥ 1) | Exit doors. Must lie on the outer wall (`x = ±width/2` or `z = ±depth/2`). |
+| `exits` | `{ x, z, w, label?, steps? }[]` | yes (≥ 1) | Exit doors. Must lie on the outer wall (`x = ±width/2` or `z = ±depth/2`). `steps: true` means wheelchair users can't use it on their own. |
 | `rooms` | `{ name, rect: [x1, z1, x2, z2], people? }[]` | yes (≥ 1) | Named areas where people start. `people` is relative occupancy (default 1; 0 = nobody starts here). |
 | `furniture` | `{ type, x, z, w, d, h }[]` | no | Boxes people walk around. (x, z) is the centre; `w` along x, `d` along z, `h` height. |
 
@@ -55,7 +56,7 @@ The plot is always 60 × 60 m (x and z from -30 to 30).
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `buildings` | `{ x, z, w, d, h, label?, color? }[]` | yes | Building blocks. `color` is `"#rrggbb"`. |
-| `exits` | `{ x, z, label? }[]` | yes (≥ 1) | Exit zones on the plot. |
+| `exits` | `{ x, z, label?, steps? }[]` | yes (≥ 1) | Exit zones on the plot. `steps` as above. |
 
 ## Checks
 

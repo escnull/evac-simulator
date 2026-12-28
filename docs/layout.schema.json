@@ -12,7 +12,8 @@
     "name": { "type": "string", "minLength": 1, "maxLength": 80 },
     "desc": { "type": "string", "maxLength": 300 },
     "tags": { "type": "array", "items": { "type": "string" } },
-    "units": { "const": "m" }
+    "units": { "const": "m" },
+    "occupancy": { "enum": ["office", "school", "hospital", "retail", "assembly", "hotel"] }
   },
   "oneOf": [
     {
@@ -73,7 +74,8 @@
             "properties": {
               "x": { "type": "number", "minimum": -30, "maximum": 30 },
               "z": { "type": "number", "minimum": -30, "maximum": 30 },
-              "label": { "type": "string" }
+              "label": { "type": "string" },
+              "steps": { "type": "boolean" }
             }
           }
         }
@@ -88,7 +90,8 @@
       "properties": {
         "x": { "type": "number" }, "z": { "type": "number" },
         "w": { "type": "number", "minimum": 0.6, "maximum": 12 },
-        "label": { "type": "string" }
+        "label": { "type": "string" },
+        "steps": { "type": "boolean" }
       }
     }
   }

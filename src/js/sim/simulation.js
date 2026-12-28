@@ -14,6 +14,8 @@ import { createRng } from './random.js';
 import { createWorld, rebuildRouteFields } from './world.js';
 import { createHazard, activateHazard, deactivateHazard, growHazard } from './hazard.js';
 import { spawnAgents, stepAgents, retargetAgents, agentState, AGENT_STATE } from './agents.js';
+import { subRng, canStillProgress, isAwaitingHelp, responseStats } from './behaviour.js';
+import { BEHAVIOUR } from '../config/occupants.js';
 import { createFloorFields, updateFloorFields } from './density.js';
 
 /**
@@ -22,28 +24,42 @@ import { createFloorFields, updateFloorFields } from './density.js';
  * @param {string} config.hazardType   key of HAZARD_TYPES
  * @param {number} config.agentCount
  * @param {number} config.panicLevel   1–5
- * @param {number} config.exitCount    capped by the preset's exits
+ * @param {number} config.exitCount    exits in use, capped by the preset's exits
+ * @param {number} [config.closedExits]  how many of those turn out to be closed (at least one stays open)
+ * @param {number} [config.mobilityPct]  % of people with a mobility impairment
+ * @param {number} [config.unheardPct]   % who don't hear the alarm
+ * @param {number} [config.scepticalPct] % who take it for a false alarm
+ * @param {'quick'|'observed'} [config.responseModel]  delays of up to 2.5 s, or published response times for the building type
  * @param {number} config.hazardDelay  seconds before the hazard auto-triggers (0 = manual)
  * @param {number} config.seed         random seed
  */
 export function createSimulation(config) {
   const rng = createRng(config.seed);
-  const world = createWorld(config.preset, config.exitCount);
+  const world = createWorld(config.preset, config.exitCount, exits => pickClosedExits(exits, config));
   const hazard = createHazard(config.hazardType, world, rng);
-  const agents = spawnAgents(world, rng, config.agentCount, config.panicLevel);
+  const agents = spawnAgents(world, rng, config);
 
   const sim = {
-    config: { ...config, exitCount: world.exits.length },
+    config: {
+      mobilityPct: 0, unheardPct: 0, scepticalPct: 0, responseModel: 'quick',
+      ...config, exitCount: world.exits.length, closedExits: world.exits.filter(e => e.closed).length,
+    },
     rng, world, hazard, agents,
     time: 0,
     phase: 'standby',
     complete: false,
     alertEndsAt: null,
     evacuationStartedAt: null,
+    alarmStartedAt: null,
+    responseTimes: [],   // seconds from the alarm to each person starting to leave, sorted
+    nextCueAt: 0,
+    nextHelpAt: 0,
+    nextTalkAt: 0,
+    quietSince: null,    // since when nobody left inside has been able to leave
     hazardAutoAt: config.hazardDelay > 0 ? config.hazardDelay : null,
     nextReplanAt: null,
     lastReplanRadius: 0,
-    stats: { waiting: agents.length, moving: 0, evacuated: 0, inDanger: 0, casualties: 0, peakDensity: 0 },
+    stats: { waiting: agents.length, staying: 0, awaitingHelp: 0, moving: 0, evacuated: 0, inDanger: 0, casualties: 0, peakDensity: 0 },
     floor: createFloorFields(world.bounds, world.scale.floorCell),
     timeline: [],
     nextSampleAt: 0,
@@ -87,12 +103,29 @@ export function stepSimulation(sim, dt) {
 
   if (sim.time >= sim.nextSampleAt) sampleTimeline(sim);
 
-  if (sim.phase === 'evacuating' && sim.stats.waiting + sim.stats.moving === 0) {
+  if (sim.phase === 'evacuating' && isOver(sim)) {
+    const s = sim.stats, left = s.waiting + s.moving;
     sim.phase = 'done';
     sim.complete = true;
     sampleTimeline(sim);
-    sim.emit(`✓ Evacuation complete — ${sim.stats.evacuated}/${sim.agents.length} survived`, 'good');
+    if (left) sim.emit(`Run over: ${s.evacuated}/${sim.agents.length} got out, ${left} still inside`, 'warn');
+    else sim.emit(`✓ Evacuation complete — ${s.evacuated}/${sim.agents.length} survived`, 'good');
   }
+}
+
+/** Everyone is accounted for, or nobody left inside is going to leave on their own. */
+function isOver(sim) {
+  if (sim.stats.waiting + sim.stats.moving === 0) return true;
+  if (canStillProgress(sim)) { sim.quietSince = null; return false; }
+  sim.quietSince ??= sim.time;
+  return sim.time - sim.quietSince >= (sim.stats.inDanger ? BEHAVIOUR.rescueWait : 1);
+}
+
+/** Choose which exits are closed, leaving at least one open. */
+function pickClosedExits(exits, { closedExits = 0, seed }) {
+  const rng = subRng(seed, 200000);
+  const order = exits.map(e => [rng(), e.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  return order.slice(0, Math.max(0, Math.min(closedExits, exits.length - 1)));
 }
 
 /** Activate the hazard. The evacuation order follows after ALERT_DURATION. */
@@ -102,6 +135,7 @@ export function triggerHazard(sim) {
   activateHazard(sim.hazard, sim.time);
   if (sim.phase === 'standby') {
     sim.phase = 'alert';
+    sim.alarmStartedAt = sim.time;
     sim.alertEndsAt = sim.time + ALERT_DURATION;
   }
   const h = sim.hazard;
@@ -142,6 +176,11 @@ export function summarizeRun(sim) {
       agentCount: total,
       panicLevel: config.panicLevel,
       exitCount: world.exits.length,
+      closedExits: config.closedExits,
+      mobilityPct: config.mobilityPct,
+      unheardPct: config.unheardPct,
+      scepticalPct: config.scepticalPct,
+      responseModel: config.responseModel,
       hazardDelay: config.hazardDelay,
       seed: config.seed,
     },
@@ -154,22 +193,47 @@ export function summarizeRun(sim) {
       evacuated: stats.evacuated,
       casualties: stats.casualties,
       remaining: stats.waiting + stats.moving,
-      survivalRate: round(stats.evacuated / total, 4),
+      remainingIgnoredAlarm: stats.staying,
+      remainingAwaitingHelp: stats.awaitingHelp,
+      survivalRate: round((total - stats.casualties) / total, 4),
       peakLocalDensity: round(stats.peakDensity),
     },
-    exits: world.exits.map(e => ({ id: e.id, label: e.label, x: e.x, z: e.z, evacuated: e.evacuated })),
+    exits: world.exits.map(e => ({ id: e.id, label: e.label, x: e.x, z: e.z, evacuated: e.evacuated, closed: e.closed, foundClosedBy: e.foundClosedBy })),
+    people: summarizePeople(sim),
+    responseTime: roundAll(responseStats(sim)),
     timeline: sim.timeline,
   };
 }
 
 // ── internals ─────────────────────────────────────────────────────────────
 
+/** Outcome per mobility group and per reaction to the alarm. */
+function summarizePeople(sim) {
+  const group = key => {
+    const out = {};
+    for (const a of sim.agents) {
+      const g = out[a[key]] ??= { count: 0, evacuated: 0, casualties: 0, lastOutAt: null };
+      g.count++;
+      if (a.casualty) g.casualties++;
+      if (a.evacuated) { g.evacuated++; g.lastOutAt = round(Math.max(g.lastOutAt ?? 0, a.evacuatedAt)); }
+    }
+    return out;
+  };
+  return { byMobility: group('mobility'), byAlarm: group('awareness') };
+}
+
+function roundAll(o) {
+  return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === null ? null : round(v)]));
+}
+
 function countAgents(sim) {
   const s = sim.stats;
-  s.waiting = s.moving = s.inDanger = 0;
+  s.waiting = s.staying = s.awaitingHelp = s.moving = s.inDanger = 0;
   for (const a of sim.agents) {
-    const st = agentState(a);
-    if (st === AGENT_STATE.idle) s.waiting++;
+    const st = agentState(a, sim);
+    if (isAwaitingHelp(a) && !a.evacuated && !a.casualty) s.awaitingHelp++;
+    if (st === AGENT_STATE.staying) s.staying++;
+    if (st === AGENT_STATE.idle || st === AGENT_STATE.staying || st === AGENT_STATE.help) s.waiting++;
     else if (st === AGENT_STATE.moving) s.moving++;
     else if (st === AGENT_STATE.danger) { s.inDanger++; if (a.moving) s.moving++; else s.waiting++; }
   }
@@ -179,7 +243,7 @@ function sampleTimeline(sim) {
   const s = sim.stats;
   sim.timeline.push({
     t: round(sim.time),
-    waiting: s.waiting, moving: s.moving, evacuated: s.evacuated,
+    waiting: s.waiting, staying: s.staying, awaitingHelp: s.awaitingHelp, moving: s.moving, evacuated: s.evacuated,
     inDanger: s.inDanger, casualties: s.casualties,
     meanDensity: round(meanDensity(sim)),
     hazardRadius: round(sim.hazard.radius),

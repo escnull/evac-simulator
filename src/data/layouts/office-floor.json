@@ -6,6 +6,7 @@
   "desc": "Open-plan workspace, meeting rooms and a lobby along a central corridor.",
   "tags": ["corridor","open plan","meeting rooms"],
   "units": "m",
+  "occupancy": "office",
   "width": 36,
   "depth": 24,
   "walls": [
@@ -33,9 +34,9 @@
   ],
   "exits": [
     {"x":4,"z":12,"w":2.4,"label":"Main entrance"},
-    {"x":-18,"z":0,"w":1.6,"label":"West stair"},
-    {"x":18,"z":0,"w":1.6,"label":"East stair"},
-    {"x":-6,"z":-12,"w":1.4,"label":"North fire exit"}
+    {"x":-18,"z":0,"w":1.6,"label":"West stair","steps":true},
+    {"x":18,"z":0,"w":1.6,"label":"East stair","steps":true},
+    {"x":-6,"z":-12,"w":1.4,"label":"North fire exit","steps":true}
   ],
   "rooms": [
     {"name":"Open-plan office","rect":[-18,-12,6,-1.5],"people":2},

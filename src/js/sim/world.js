@@ -4,21 +4,28 @@
  * agents and hazards. Works for both building interiors and outdoor sites.
  */
 import { SCALES } from '../core/constants.js';
-import { buildLayout } from './floorplan.js';
+import { buildLayout, doorBox } from './floorplan.js';
 import { createTerrain, createFlatTerrain } from './terrain.js';
 import { createNavGrid, computeRouteField, fieldDistance, nearestOpenCell } from './navGrid.js';
 
 /**
  * @param layout     a layout from config/layouts
- * @param exitCount  how many of the layout's exits to open
+ * @param exitCount  how many of the layout's exits are in use
+ * @param closed     picks which of them turn out to be closed: (exits) => ids
  */
-export function createWorld(layout, exitCount) {
+export function createWorld(layout, exitCount, closed = () => []) {
   const built = buildLayout(layout);
   const scale = SCALES[built.kind];
   const exits = built.exits
     .slice(0, Math.max(1, Math.min(exitCount, built.exits.length)))
-    .map(e => ({ ...e, evacuated: 0 }));
-  const grid = createNavGrid(built.bounds, built.obstacles, {
+    .map(e => ({ ...e, evacuated: 0, closed: false, foundClosedBy: 0 }));
+  for (const id of closed(exits)) exits[id].closed = true;
+  // Indoors, exits that are closed or not in use are shut doors, so nobody walks out through them.
+  const shut = built.kind === 'interior'
+    ? built.exits.filter(e => !exits[e.id] || exits[e.id].closed).map(doorBox)
+    : [];
+  const obstacles = [...built.obstacles, ...shut];
+  const grid = createNavGrid(built.bounds, obstacles, {
     cell: scale.navCell, margin: scale.navMargin, edgeMargin: scale.edgeMargin,
   });
   const world = {
@@ -26,7 +33,7 @@ export function createWorld(layout, exitCount) {
     layout,
     bounds: built.bounds,
     footprint: built.footprint,
-    obstacles: built.obstacles,
+    obstacles,
     rooms: built.rooms,
     allExits: built.exits,
     exits,
@@ -41,7 +48,11 @@ export function createWorld(layout, exitCount) {
 
 /** Rebuild every exit's route field, optionally steering wide of the hazard. */
 export function rebuildRouteFields(world, hazard = null) {
-  world.fields = world.exits.map(ex => computeRouteField(world.grid, ex, world.scale.exitRadius, hazard));
+  world.fields = world.exits.map(ex => {
+    // People who don't know an exit is closed still walk up to its door.
+    const target = ex.closed && world.kind === 'interior' ? { x: ex.frontX, z: ex.frontZ } : ex;
+    return computeRouteField(world.grid, target, target === ex ? world.scale.exitRadius : 0.5, hazard);
+  });
 }
 
 /** True if (x, z) lies inside any obstacle expanded by `margin`. */
@@ -52,6 +63,24 @@ export function isBlockedAt(world, x, z, margin = 0) {
   return false;
 }
 
+/** True if nothing tall (a wall, shelf or building) stands between two points. */
+export function lineOfSight(world, x1, z1, x2, z2) {
+  const dx = x2 - x1, dz = z2 - z1;
+  for (const o of world.obstacles) {
+    if (o.h < 1.5) continue;
+    // Clip the segment against the box, one axis at a time.
+    let t0 = 0, t1 = 1;
+    for (const [p, d, c, half] of [[x1, dx, o.x, o.w / 2], [z1, dz, o.z, o.d / 2]]) {
+      if (Math.abs(d) < 1e-9) { if (Math.abs(p - c) > half) t0 = 2; continue; }
+      const a = (c - half - p) / d, b = (c + half - p) / d;
+      t0 = Math.max(t0, Math.min(a, b));
+      t1 = Math.min(t1, Math.max(a, b));
+    }
+    if (t0 <= t1) return false;
+  }
+  return true;
+}
+
 /** True if (x, z) is near an active exit zone. */
 export function isExitArea(world, x, z, range) {
   return world.exits.some(ex => Math.abs(x - ex.x) < range && Math.abs(z - ex.z) < range);
@@ -59,7 +88,7 @@ export function isExitArea(world, x, z, range) {
 
 /** True if at least one exit can be reached on foot from (x, z). */
 export function canReachExit(world, x, z) {
-  return world.fields.some(f => Number.isFinite(fieldDistance(world.grid, f, x, z)));
+  return world.fields.some((f, i) => !world.exits[i].closed && Number.isFinite(fieldDistance(world.grid, f, x, z)));
 }
 
 /** True if (x, z) is inside the building footprint (interiors) — always true for sites. */

@@ -6,6 +6,7 @@
   "desc": "Classroom blocks and a gym around a central yard.",
   "tags": ["outdoor","campus"],
   "units": "m",
+  "occupancy": "school",
   "buildings": [
     {"label":"Classrooms A","x":-14,"z":-6,"w":8,"d":4,"h":4,"color":"#4a3a1e"},
     {"label":"Classrooms B","x":0,"z":-6,"w":8,"d":4,"h":4,"color":"#4a3a1e"},

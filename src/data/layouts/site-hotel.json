@@ -6,6 +6,7 @@
   "desc": "Tall towers on a tight plot with a central core.",
   "tags": ["outdoor","towers"],
   "units": "m",
+  "occupancy": "hotel",
   "buildings": [
     {"label":"Tower","x":0,"z":0,"w":8,"d":8,"h":18,"color":"#3a2a5a"},
     {"label":"Annex L","x":-10,"z":-4,"w":4,"d":6,"h":5,"color":"#2a2a4a"},

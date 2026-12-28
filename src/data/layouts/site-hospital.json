@@ -6,6 +6,7 @@
   "desc": "Ward blocks packed closely, leaving narrow outdoor passages.",
   "tags": ["outdoor","medical campus"],
   "units": "m",
+  "occupancy": "hospital",
   "buildings": [
     {"label":"Ward A","x":-9,"z":-10,"w":6,"d":12,"h":7,"color":"#1a3a4a"},
     {"label":"Ward B","x":9,"z":-10,"w":6,"d":12,"h":7,"color":"#1a3a4a"},

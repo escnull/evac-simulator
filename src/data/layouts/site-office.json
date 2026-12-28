@@ -6,6 +6,7 @@
   "desc": "Office wings around a central atrium; people evacuate from the grounds between buildings.",
   "tags": ["outdoor","corporate campus"],
   "units": "m",
+  "occupancy": "office",
   "buildings": [
     {"label":"Wing A","x":-10,"z":-8,"w":10,"d":4,"h":8,"color":"#2f3a6e"},
     {"label":"Wing B","x":10,"z":-8,"w":10,"d":4,"h":8,"color":"#2f3a6e"},

@@ -6,6 +6,7 @@
   "desc": "Warehouse blocks and racking with few ways out.",
   "tags": ["outdoor","industrial"],
   "units": "m",
+  "occupancy": "office",
   "buildings": [
     {"label":"Rack A","x":-12,"z":-8,"w":5,"d":8,"h":9,"color":"#3a3a2a"},
     {"label":"Rack B","x":-2,"z":-8,"w":5,"d":8,"h":9,"color":"#3a3a2a"},

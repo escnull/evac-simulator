@@ -6,6 +6,7 @@
   "desc": "Stands around a central pitch with exits on all sides.",
   "tags": ["outdoor","high capacity"],
   "units": "m",
+  "occupancy": "assembly",
   "buildings": [
     {"label":"Stand W","x":-18,"z":-4,"w":5,"d":10,"h":6,"color":"#2a4a2a"},
     {"label":"Stand E","x":18,"z":-4,"w":5,"d":10,"h":6,"color":"#2a4a2a"},

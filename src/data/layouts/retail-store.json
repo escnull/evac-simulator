@@ -6,6 +6,7 @@
   "desc": "Shelving aisles, checkouts at the front and a stockroom at the back.",
   "tags": ["aisles","checkouts","stockroom"],
   "units": "m",
+  "occupancy": "retail",
   "width": 40,
   "depth": 30,
   "walls": [
@@ -18,7 +19,7 @@
   "exits": [
     {"x":-8,"z":15,"w":3,"label":"Front doors (left)"},
     {"x":8,"z":15,"w":3,"label":"Front doors (right)"},
-    {"x":0,"z":-15,"w":1.6,"label":"Rear fire exit"},
+    {"x":0,"z":-15,"w":1.6,"label":"Rear fire exit","steps":true},
     {"x":-20,"z":2,"w":1.6,"label":"Side fire exit"}
   ],
   "rooms": [

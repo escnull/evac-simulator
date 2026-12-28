@@ -6,6 +6,7 @@
   "desc": "Banquet hall with tables and a stage, plus kitchen and washrooms.",
   "tags": ["tables","stage","crowded"],
   "units": "m",
+  "occupancy": "assembly",
   "width": 34,
   "depth": 26,
   "walls": [
@@ -18,7 +19,7 @@
   ],
   "exits": [
     {"x":-4,"z":13,"w":3,"label":"Main doors"},
-    {"x":-4,"z":-13,"w":1.8,"label":"North fire exit"},
+    {"x":-4,"z":-13,"w":1.8,"label":"North fire exit","steps":true},
     {"x":-17,"z":9,"w":1.6,"label":"West fire exit"},
     {"x":17,"z":-6,"w":1.2,"label":"Kitchen back door"}
   ],

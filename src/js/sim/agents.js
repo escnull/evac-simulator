@@ -3,7 +3,8 @@
  *
  * Each step, an active agent:
  *   1. checks hazard exposure and may become a casualty,
- *   2. waits until the evacuation order plus its own reaction delay,
+ *   2. waits until it responds to the alarm (see behaviour.js for people who
+ *      miss it, doubt it, or need help to leave),
  *   3. is evacuated on reaching any open exit zone,
  *   4. follows the route field of its chosen exit (shortest hazard-aware path),
  *   5. adds separation from nearby people and a push away from the hazard,
@@ -24,13 +25,19 @@ import { randomSpawn, resolveCollisions } from './world.js';
 import { routeDirection, fieldDistance } from './navGrid.js';
 import { hazardDistance } from './hazard.js';
 import { densityFromCount } from './density.js';
+import {
+  assignTraits, exitUsable, isStaying, isAwaitingHelp, markResponded, responseDue,
+  updateCues, noticeClosedExits, spreadWord, assignHelpers, releaseHelp, updateHelpArrival, placeHelpers,
+} from './behaviour.js';
 
 /** Agent states, used by the HUD, minimap and renderer. */
-export const AGENT_STATE = { idle: 'idle', moving: 'moving', danger: 'danger', casualty: 'casualty', evacuated: 'evacuated' };
+export const AGENT_STATE = { idle: 'idle', staying: 'staying', help: 'help', moving: 'moving', danger: 'danger', casualty: 'casualty', evacuated: 'evacuated' };
 
 /** Create `count` agents at random reachable positions (inside rooms, indoors). */
-export function spawnAgents(world, rng, count, panic) {
+export function spawnAgents(world, rng, config) {
+  const { agentCount: count, panicLevel: panic } = config;
   const agents = [];
+  const roomIds = new Map(world.rooms.map((r, i) => [r.name, i]));
   const speedFactor = world.scale.speedFactor;
   for (let id = 0; id < count; id++) {
     const sp = randomSpawn(world, rng);
@@ -41,7 +48,7 @@ export function spawnAgents(world, rng, count, panic) {
       startRoom: sp.room,
       speed: (1.5 + rng()*1.0) * (0.7 + panic * 0.12) * speedFactor,
       reactionDelay: rng() * (6 - panic) * 0.5, // higher panic = faster reaction
-      target: nearestExit(world, sp.x, sp.z),
+      target: -1,     // index of the exit they are heading for (-1 = none they can use)
       moving: false,
       inDanger: false,
       evacuated: false,
@@ -52,6 +59,9 @@ export function spawnAgents(world, rng, count, panic) {
       stuck: 0,       // seconds spent barely moving while trying to evacuate
       phase: rng() * Math.PI * 2, // visual animation offset (used by the renderer)
     });
+    const a = agents[id];
+    assignTraits(a, config, roomIds);
+    chooseExit(world, a);
   }
   return agents;
 }
@@ -67,30 +77,40 @@ export function crowdSpeedFactor(density) {
 }
 
 /** Current display state of an agent. */
-export function agentState(a) {
+export function agentState(a, sim) {
   if (a.evacuated) return AGENT_STATE.evacuated;
   if (a.casualty) return AGENT_STATE.casualty;
   if (a.inDanger) return AGENT_STATE.danger;
-  return a.moving ? AGENT_STATE.moving : AGENT_STATE.idle;
+  if (a.moving) return AGENT_STATE.moving;
+  if (isAwaitingHelp(a)) return AGENT_STATE.help;
+  return isStaying(sim, a) ? AGENT_STATE.staying : AGENT_STATE.idle;
 }
 
-/** Exit index with the shortest route from (x, z) under the current fields. */
-export function nearestExit(world, x, z) {
-  let best = 0, bestD = Infinity;
+/** Index of the nearest exit this person thinks they can use, or -1. */
+export function nearestExit(world, a) {
+  let best = -1, bestD = Infinity;
   world.fields.forEach((f, i) => {
-    const d = fieldDistance(world.grid, f, x, z);
+    if (!exitUsable(a, world.exits[i])) return;
+    const d = fieldDistance(world.grid, f, a.x, a.z);
     if (d < bestD) { bestD = d; best = i; }
   });
   return best;
+}
+
+/** Head for the nearest usable exit. Someone with no way out needs help. */
+function chooseExit(world, a) {
+  a.target = nearestExit(world, a);
+  if (a.target < 0 && !a.escorted) { a.needsHelp = true; a.moving = false; a.vx = a.vz = 0; }
 }
 
 /** Re-pick each active agent's exit (after route fields change). Switches only for a clear gain. */
 export function retargetAgents(sim) {
   const { world } = sim;
   for (const a of sim.agents) {
-    if (a.evacuated || a.casualty) continue;
+    if (a.evacuated || a.casualty || a.target < 0) continue;
     const cur = fieldDistance(world.grid, world.fields[a.target], a.x, a.z);
-    const next = nearestExit(world, a.x, a.z);
+    const next = nearestExit(world, a);
+    if (next < 0) continue;
     const nd = fieldDistance(world.grid, world.fields[next], a.x, a.z);
     if (!Number.isFinite(cur) || nd < cur - 2) a.target = next;
   }
@@ -107,7 +127,9 @@ export function stepAgents(sim, dt) {
   const hashCell = Math.max(scale.separation, scale.densityRadius);
   const hash = buildSpatialHash(agents, hashCell);
   const smoothing = 1 - Math.pow(1 - 0.18, dt * 60); // same feel as the original per-frame lerp
-  const evacuationOrdered = sim.evacuationStartedAt !== null;
+  updateCues(sim);
+  assignHelpers(sim);
+  for (const a of spreadWord(sim)) chooseExit(world, a);
 
   // Local crowd density for every active agent.
   const r2 = scale.densityRadius * scale.densityRadius;
@@ -135,6 +157,7 @@ export function stepAgents(sim, dt) {
           a.inDanger = false;
           a.moving = false;
           a.vx = a.vz = 0;
+          releaseHelp(sim, a);
           sim.stats.casualties++;
           sim.emit(`Casualty reported — ${sim.stats.casualties} total`, 'danger');
           continue;
@@ -142,38 +165,51 @@ export function stepAgents(sim, dt) {
       }
     }
 
-    // 2. Waiting for the evacuation order (people already in danger react immediately)
+    // 2. Waiting to respond (people already in danger react immediately)
     if (!a.moving) {
-      const reacts = evacuationOrdered && sim.time >= sim.evacuationStartedAt + a.reactionDelay;
-      if (reacts || (a.inDanger && sim.phase !== 'standby')) a.moving = true;
-      else continue;
+      if (a.respondedAt === null) {
+        const cause = responseDue(sim, a);
+        if (!cause) continue;
+        markResponded(sim, a, cause);
+      }
+      if (a.needsHelp) continue; // stays put until a helper sets off with them
+      a.moving = true;
     }
 
+    // Helping someone: walk to them, get them ready, then follow (see placeHelpers)
+    let dir = null, field = null;
+    if (a.helping !== null) {
+      const p = sim.agents[a.helping];
+      if (updateHelpArrival(sim, a)) chooseExit(world, p);
+      if (p.escorted && a.helping !== null) continue;
+      if (p.helpReadyAt !== null) { a.vx = a.vz = 0; a.stuck = 0; continue; }
+      if (a.helping !== null) field = p.helpField;
+    }
+    const fetching = field !== null;
+
     // 3. Arrival at any open exit zone
-    for (const ex of world.exits) {
+    if (!fetching) for (const ex of world.exits) {
+      if (ex.closed || !exitUsable(a, ex)) continue;
       if (Math.hypot(a.x - ex.x, a.z - ex.z) < scale.exitRadius) {
-        a.evacuated = true;
-        a.moving = false;
-        a.inDanger = false;
-        a.vx = a.vz = 0;
-        a.exitId = ex.id;
-        a.evacuatedAt = sim.time;
-        ex.evacuated++;
-        sim.stats.evacuated++;
-        if (sim.stats.evacuated % 10 === 0) {
-          sim.emit(`${sim.stats.evacuated} people evacuated (${Math.round(sim.stats.evacuated / agents.length * 100)}%)`, 'good');
-        }
+        const helper = a.escorted ? agents[a.helperId] : null;
+        evacuate(sim, a, ex);
+        if (helper) evacuate(sim, helper, ex);
         break;
       }
     }
     if (a.evacuated) continue;
 
     // 4. Follow the route to the chosen exit
+    if (!fetching) {
+      if (noticeClosedExits(sim, a)) chooseExit(world, a);
+      if (a.target < 0) continue;
+      field = world.fields[a.target];
+    }
     const ex = world.exits[a.target];
-    const field = world.fields[a.target];
-    let dir = routeDirection(grid, field, a.x, a.z);
+    const goal = fetching ? agents[a.helping] : ex.closed ? { x: ex.frontX, z: ex.frontZ } : ex;
+    dir = routeDirection(grid, field, a.x, a.z);
     if (!dir || field[grid.cellOf(a.x, a.z)] === 0) {
-      const dx = ex.x - a.x, dz = ex.z - a.z, len = Math.hypot(dx, dz) || 1;
+      const dx = goal.x - a.x, dz = goal.z - a.z, len = Math.hypot(dx, dz) || 1;
       dir = { x: dx / len, z: dz / len };
     }
     let fx = dir.x, fz = dir.z;
@@ -202,7 +238,9 @@ export function stepAgents(sim, dt) {
     }
 
     const flen = Math.hypot(fx, fz) || 1;
-    const speed = (a.inDanger ? a.speed * 1.4 : a.speed) * crowdSpeedFactor(a.density);
+    // Only people without an impairment can hurry when in danger.
+    const own = a.escorted ? a.escortSpeed : a.inDanger && a.mobility === 'none' ? a.speed * 1.4 : a.speed;
+    const speed = own * crowdSpeedFactor(a.density);
     a.vx += (fx / flen * speed - a.vx) * smoothing;
     a.vz += (fz / flen * speed - a.vz) * smoothing;
     a.px = a.x; a.pz = a.z;
@@ -212,12 +250,27 @@ export function stepAgents(sim, dt) {
   }
 
   separateBodies(sim, hash, hashCell);
+  placeHelpers(sim);
 
   // Track real progress (after collisions): little movement for a while = jammed.
   for (const a of agents) {
     if (!a.moving || a.evacuated || a.casualty || a.px === undefined) continue;
     const moved = Math.hypot(a.x - a.px, a.z - a.pz) / dt;
     a.stuck = moved < 0.25 ? a.stuck + dt : Math.max(0, a.stuck - 2 * dt);
+  }
+}
+
+function evacuate(sim, a, ex) {
+  a.evacuated = true;
+  a.moving = false;
+  a.inDanger = false;
+  a.vx = a.vz = 0;
+  a.exitId = ex.id;
+  a.evacuatedAt = sim.time;
+  ex.evacuated++;
+  sim.stats.evacuated++;
+  if (sim.stats.evacuated % 10 === 0) {
+    sim.emit(`${sim.stats.evacuated} people evacuated (${Math.round(sim.stats.evacuated / sim.agents.length * 100)}%)`, 'good');
   }
 }
 

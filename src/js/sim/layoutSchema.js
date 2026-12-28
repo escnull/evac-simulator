@@ -10,6 +10,7 @@
  * Pure JavaScript: runs in the browser and in Node.
  */
 import { WORLD_SIZE } from '../core/constants.js';
+import { RESPONSE_TIMES } from '../config/occupants.js';
 
 export const LAYOUT_FORMAT = 'evac-sim-layout/1';
 
@@ -39,6 +40,8 @@ export function validateLayout(data) {
   if (data.desc !== undefined && (typeof data.desc !== 'string' || data.desc.length > 300)) err('desc', 'must be a string up to 300 characters');
   if (data.tags !== undefined && (!Array.isArray(data.tags) || data.tags.some(t => typeof t !== 'string'))) err('tags', 'must be a list of strings');
   if (data.units !== undefined && data.units !== 'm') err('units', 'only "m" (metres) is supported');
+
+  if (data.occupancy !== undefined && !Object.hasOwn(RESPONSE_TIMES, data.occupancy)) err('occupancy', `must be one of ${Object.keys(RESPONSE_TIMES).join(', ')}`);
 
   if (data.kind === 'interior') validateInterior(data, err, warn);
   if (data.kind === 'site') validateSite(data, err, warn);
@@ -81,6 +84,7 @@ function validateInterior(d, err, warn) {
     if (!onOuter) err(p, `at (${o.x}, ${o.z}) must lie on the outer wall (x = ±${hw} or z = ±${hd})`);
     else if (!inside(o.x, o.z, LIMITS.onWall)) err(p, 'lies outside the footprint');
     if (o.label !== undefined && typeof o.label !== 'string') err(`${p}.label`, 'must be a string');
+    checkSteps(o, p, err);
   });
 
   // Rooms: named rectangles where people start.
@@ -121,6 +125,7 @@ function validateSite(d, err) {
   list(d, 'exits', err, { required: true, min: 1 }).forEach((e, i) => {
     const p = `exits[${i}]`;
     if (!isObject(e) || !isNum(e.x) || !isNum(e.z)) return err(p, 'must be an object { x, z }');
+    checkSteps(e, p, err);
     if (!inWorld(e.x, e.z)) err(p, `must be inside the ${WORLD_SIZE} × ${WORLD_SIZE} m site`);
   });
 }
@@ -143,6 +148,10 @@ function opening(o, p, err) {
   if (!isObject(o) || !isNum(o.x) || !isNum(o.z) || !isNum(o.w)) { err(p, 'must be an object { x, z, w } with numbers'); return false; }
   if (o.w < LIMITS.minOpening || o.w > LIMITS.maxOpening) { err(`${p}.w`, `must be from ${LIMITS.minOpening} to ${LIMITS.maxOpening} m`); return false; }
   return true;
+}
+
+function checkSteps(e, p, err) {
+  if (e.steps !== undefined && typeof e.steps !== 'boolean') err(`${p}.steps`, 'must be true or false');
 }
 
 function onSegment(o, [x1, z1, x2, z2]) {
