@@ -45,8 +45,13 @@ EVAC SIM is for exploring how a building's layout, its open exits and the type o
 - Parameters:
   - **Occupants:** 20–200 agents
   - **Panic level:** 1–5; faster movement and reactions, higher casualty risk
-  - **Exits:** how many of the layout's exits are open, in priority order (main entrance first)
+  - **Exits in use:** how many of the layout's exits are used, in priority order (main entrance first); the others are shut
   - **Hazard delay:** 0–30 s; the hazard auto-triggers after this much simulated time
+- People and alarm ([how it works, with sources](docs/BEHAVIOUR.md)):
+  - **Reduced mobility:** people with walking aids or wheelchairs, and people who need someone to help them out
+  - **Don't hear the alarm** and **Assume a false alarm:** people who stay until something convinces them to leave
+  - **Closed exits:** exits that nobody knows are closed until they get near
+  - **Response time:** realistic for the type of building, or quick
 - **Random seed.** The same seed and settings reproduce the same starting state and, for automatic hazards, the same run.
 - **Light and dark themes.** The theme follows your system setting until you pick one, and your choice is remembered.
 - Keyboard accessible: arrow keys move through layouts and hazards, and Enter or Space selects.
@@ -58,7 +63,9 @@ EVAC SIM is for exploring how a building's layout, its open exits and the type o
   - a 3D viewport with a playback bar
   - a status bar with phase, time, speed, risk, casualties, seed and frame rate
 - **People are drawn as walking human figures.** Each has a head, torso, and arms and legs that swing as they walk. Figures face their direction of travel, and casualties lie down. All figures are GPU-instanced, so 200 people render quickly.
-- **Colour people by** state, local crowd density (people/m²) or walking speed.
+- **Colour people by** state, local crowd density (people/m²), walking speed or mobility.
+- **Response time panel:** average, median and 90th percentile time from the alarm to starting to leave.
+- **Alarm sound:** a quiet three-tone evacuation signal, which can be muted.
 - **Floor overlay** shows live crowd density or accumulated usage (person-seconds) as a smoothed heatmap. The legend shows the scale.
 - Room name labels (interiors) or building labels (sites) and named exit signs, which can be turned off.
 - The hazard is drawn as a tinted zone on the floor that visibly spreads through doorways and along corridors, with embers or gas puffs and a flickering light at its origin.
@@ -78,10 +85,11 @@ EVAC SIM is for exploring how a building's layout, its open exits and the type o
   | + / − | Faster / slower |
   | R | Replay (same seed) |
   | V | Perspective / top view |
+  | M | Alarm sound on / off |
   | T | Switch theme |
   | Esc | Close results, then back to setup |
 
-- Results dialog with evacuated count, casualties, total time, peak density and survival rate. It offers three buttons: **Run again** (new seed), **Replay seed** and **Export JSON**.
+- Results dialog with evacuated count, casualties, people still inside and why, total time, peak density and average response time, split into time to respond and time to get out. It offers three buttons: **Run again** (new seed), **Replay seed** and **Export JSON**.
 - Responsive layout: on tablets and phones the sidebar becomes a slide-out panel. Display choices are remembered, and the reduced-motion system setting is respected.
 
 ## Technologies
@@ -101,6 +109,7 @@ EVAC SIM is for exploring how a building's layout, its open exits and the type o
 evac-simulator/
 ├── index.html                   # Page markup; loads CSS, Three.js and src/js/main.js
 ├── docs/
+│   ├── BEHAVIOUR.md             # How people behave, with sources and assumptions
 │   ├── LAYOUT_FORMAT.md         # The floor-plan file format, field by field
 │   └── layout.schema.json       # The same format as a JSON Schema (for other tools)
 ├── src/
@@ -115,6 +124,7 @@ evac-simulator/
 │       ├── config/
 │       │   ├── layouts/
 │       │   │   └── index.js     # Loads the JSON layouts; built-in and imported lists
+│       │   ├── occupants.js     # Mobility groups, response times and behaviour settings, with sources
 │       │   ├── hazardTypes.js   # Per-hazard growth, radius, colours, particles
 │       │   └── themes.js        # 3D, minimap and preview colours per theme
 │       ├── core/
@@ -123,6 +133,7 @@ evac-simulator/
 │       ├── sim/                 # Pure simulation (no Three.js, no DOM; runs in Node)
 │       │   ├── simulation.js    # Create / step a run, hazard control, results summary
 │       │   ├── agents.js        # Spawning and per-step agent behaviour
+│       │   ├── behaviour.js     # Traits, response to the alarm, closed exits, helping others
 │       │   ├── hazard.js        # Hazard placement and growth
 │       │   ├── floorplan.js     # Layout → walls with door openings, obstacles, rooms, exit zones
 │       │   ├── layoutSchema.js  # Validates layout files and explains every error
@@ -149,11 +160,13 @@ evac-simulator/
 │       │   ├── display.js       # Display options and legend
 │       │   ├── controls.js      # Playback bar, app bar and keyboard shortcuts
 │       │   ├── icons.js         # Inline SVG icons
+│       │   ├── alarm.js         # Alarm sound (Web Audio)
 │       │   ├── log.js           # Event log
 │       │   └── theme.js         # Light/dark theme switching
 │       └── utils/               # Colour scale, DOM, formatting, storage and download helpers
 ├── test/
 │   ├── simulation.test.js       # Headless tests for the simulation core
+│   ├── behaviour.test.js        # Mobility, alarm response, closed exits, response times
 │   └── layouts.test.js          # Layout files, validation messages, import/export
 ├── package.json                 # Dev server and test scripts (no dependencies)
 ├── .editorconfig
@@ -218,6 +231,7 @@ This runs the headless test suite in `test/` with Node's built-in runner. The su
 - sim-time hazard timing and hazard clearing
 - that people never end a step inside a wall, furniture or building
 - the density measures
+- mobility, helping, missed alarms, closed exits and response times
 - the exported summary
 
 ## Deployment
@@ -274,9 +288,9 @@ The site is fully static. On Vercel, use these settings:
 Indoors, people start inside rooms, spread in proportion to each room's floor area and its expected occupancy. On sites, they start on open ground. Each step, an active person:
 
 1. **Hazard exposure.** Inside the hazard zone they are *in danger* and may become a casualty. The probability per second is `0.03 × panic level × depth`, where depth runs from 0 at the zone's edge to 1 at its origin.
-2. **Reaction.** They wait for the evacuation order plus their own reaction delay, which is random and shorter at higher panic. Anyone already in danger reacts immediately.
+2. **Response.** They wait for the evacuation order plus their own response time. People who missed or doubt the alarm wait for a reason to leave, and people who need help wait for a helper (see [docs/BEHAVIOUR.md](docs/BEHAVIOUR.md)). Anyone already in danger reacts immediately.
 3. **Arrival.** Within the exit zone radius of any open exit, they are evacuated.
-4. **Movement.** The route direction is combined with separation from nearby people and a push away from the hazard (along the way it spreads, never through walls). **Walking speed falls with crowd density**, following the SFPE engineering relation *S = k(1 − 0.266·D)*. People in danger move 40% faster.
+4. **Movement.** The route direction is combined with separation from nearby people and a push away from the hazard (along the way it spreads, never through walls). **Walking speed falls with crowd density**, following the SFPE engineering relation *S = k(1 − 0.266·D)*. People in danger move 40% faster, unless they have a mobility impairment.
 5. **Collisions.** They are pushed out of walls, furniture and buildings, and overlapping bodies are pushed apart, so people can't pass through each other.
 6. **Jams.** Anyone who has barely moved for over a second starts shuffling sideways (seeded random). This breaks up the "arching" that forms when a crowd pushes into a narrow doorway.
 
@@ -316,12 +330,16 @@ Clearing the hazard removes it; people keep evacuating along normal routes.
   "format": "evac-sim-run/1",
   "generatedAt": "…",
   "config":   { "presetId": "hospital", "presetName": "Hospital", "hazardType": "explosion", "agentCount": 150,
-                "panicLevel": 3, "exitCount": 3, "hazardDelay": 0, "seed": 4242 },
+                "panicLevel": 3, "exitCount": 3, "closedExits": 0, "mobilityPct": 10, "unheardPct": 5, "scepticalPct": 10,
+                "responseModel": "observed", "hazardDelay": 0, "seed": 4242 },
   "outcome":  { "complete": true, "simulatedTime": 69.07, "hazardTriggeredAt": 37.5, "evacuationStartedAt": 38.32,
-                "evacuated": 147, "casualties": 3, "remaining": 0, "survivalRate": 0.98, "peakLocalDensity": 1.9 },
-  "exits":    [ /* one entry per active exit: { "id", "x", "z", "evacuated" } */ ],
+                "evacuated": 147, "casualties": 3, "remaining": 0,
+                "remainingIgnoredAlarm": 0, "remainingAwaitingHelp": 0, "survivalRate": 0.98, "peakLocalDensity": 1.9 },
+  "exits":    [ /* one entry per active exit: { "id", "x", "z", "evacuated", "closed", "foundClosedBy" } */ ],
+  "people":   { /* count, evacuated, casualties and last time out, by mobility and by reaction to the alarm */ },
+  "responseTime": { "count": 150, "mean": 41.2, "median": 39.5, "p90": 66.0 },
   "timeline": [ /* one sample per simulated second:
-                   { "t", "waiting", "moving", "evacuated", "inDanger", "casualties", "meanDensity", "hazardRadius" } */ ]
+                   { "t", "waiting", "staying", "awaitingHelp", "moving", "evacuated", "inDanger", "casualties", "meanDensity", "hazardRadius" } */ ]
 }
 ```
 
@@ -331,8 +349,8 @@ The timeline is sampled once per simulated second. A run with an automatic hazar
 
 - **One floor only.** Interiors are single storeys, with no stairs or lifts; exits on stair cores are treated as leading straight outside.
 - **One spreading model for all hazards.** All types spread through open space the same way; they differ in speed, reach and visuals. Smoke does not fill rooms by volume, flooding does not follow floor level, and a structural collapse does not block paths.
-- **Doors are always open.** There are no closing doors or locked exits.
-- **Simple people.** Everyone follows the same rules with randomised speed and reaction time. There are no groups, staff guidance, mobility needs or exit familiarity.
+- **Doors don't change during a run.** An exit is open or closed from the start.
+- **Simple people.** There are no groups, staff guidance or exit familiarity. Several behaviour settings are assumptions, listed in [docs/BEHAVIOUR.md](docs/BEHAVIOUR.md).
 - **Simple casualty model.** It depends only on depth in the hazard zone and panic level.
 - **Manual triggers aren't in the seed.** Replaying the same seed reproduces the start of a run; a manually triggered hazard depends on when you press the button.
 - **CDN-hosted libraries.** Three.js (r128, an older release) and the fonts load from CDNs, so the app needs an internet connection.
@@ -347,6 +365,7 @@ The timeline is sampled once per simulated second. A run with an automatic hazar
 - Analysis-tool interface, walking human figures, density/speed colouring and floor density/usage heatmaps.
 - Building interiors: walls, doors, rooms, furniture and exit doors; hazards that spread through doorways; density-dependent walking speed, body collisions and doorway queues.
 - Floor plans as a documented JSON format, with import, validation, playability checks and download.
+- Reduced mobility and helpers, missed and doubted alarms, closed exits, realistic response times, and an alarm sound.
 
 **Next: CAD import**
 - Read DXF drawings in the browser and convert walls, doors and rooms to the layout format.
@@ -364,6 +383,6 @@ The timeline is sampled once per simulated second. A run with an automatic hazar
 **Later: richer scenarios**
 - Floor-plan editor, and importing plans from images or CAD.
 - Multi-storey buildings with stairs.
-- Type-specific hazard behaviour (smoke filling rooms, blocked paths after a collapse), closing doors and locked exits.
-- Heterogeneous people: groups, mobility needs, staff guidance and exit familiarity.
+- Type-specific hazard behaviour (smoke filling rooms, blocked paths after a collapse) and exits that close during a run.
+- Groups, staff guidance and exit familiarity.
 - Bundle Three.js locally and upgrade it to a current release.
