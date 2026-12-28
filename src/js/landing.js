@@ -18,8 +18,8 @@ const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
 const s0 = v => `${Math.round(v)} s`;
 
 const STEPS = [
-  ['shipped', 'As it is today'],
-  ['body', '+ Real body width'],
+  ['before', 'Before: 0.50 m wide people'],
+  ['today', 'Today: 0.40 m wide people'],
   ['exits', '+ Real exit use'],
   ['delay', '+ Real delay'],
   ['speed', '+ Real walking speed'],
@@ -48,16 +48,17 @@ function render(data, results) {
   const missBy = (list, step) => mean(list.map(c => Math.abs(gap(c, step))));
 
   // ── Verdict ──
-  const jammed = cases.filter(c => !allOut(c.steps.shipped)).length;
+  const stuck = step => cases.filter(c => !allOut(c.steps[step])).length;
   const t = theatres.map(c => gap(c, 'speed'));
   $('verdict').textContent =
-    (jammed ? `Not close yet as it ships: in ${jammed} of ${cases.length} real rooms, at least one simulated crowd got stuck in a doorway for a minute or more. ` : '')
-    + `Give it the real body width, exit use, delay and walking speed, and its times for ${theatres.length} university lecture theatres are off by ${s0(missBy(theatres, 'speed'))} on average, from ${describe(Math.min(...t))} to ${describe(Math.max(...t))}. Smaller rooms and a real bar at midnight are further off.`;
+    (missBy(theatres, 'speed') <= 10 && missBy([...small, bar], 'speed') > 10 ? 'Fairly close for lecture theatres, once it is given the real conditions, but not yet for other rooms. ' : '')
+    + `This comparison first showed crowds getting stuck in doorways in ${stuck('before')} of ${cases.length} real rooms, because simulated people were too wide. They now have a measured body width, and that is down to ${stuck('today')}. `
+    + `Given the real exit use, delay and walking speed too, the simulator's times for ${theatres.length} university lecture theatres are off by ${s0(missBy(theatres, 'speed'))} on average, from ${describe(Math.min(...t))} to ${describe(Math.max(...t))}. Smaller rooms and a real bar at midnight are further off.`;
 
   // ── Step control + gap chart ──
   const notes = {
-    shipped: `The simulator with its default settings. Its people are 0.50 m wide, and crowds of them wedge in doors narrower than about 1.2 m.`,
-    body: `People become 0.40 m wide, the average shoulder width measured on 129 students. Almost all the jams go away.`,
+    before: `The simulator before this comparison. Its people were 0.50 m wide, and crowds of them wedged in doors narrower than about 1.2 m.`,
+    today: `The simulator as it is now. People are 0.40 m wide, the average shoulder width measured on 129 students. That one change was made because of this comparison, and it removes most of the jams.`,
     exits: `The simulator sends everyone to the nearest exit. Here the recorded number of people use each exit instead.`,
     delay: `People wait as long as they really did before moving. The simulator's own delay is under 2.5 seconds. For the bar, that is when the first person went through the exit. No measured delay was found for the classroom trials, so they don't change.`,
     speed: `People walk at 1.34 m/s on average instead of about 1.6 m/s. Nothing else is adjusted, so what is left is the simulator's own error plus what the papers leave out.`,
@@ -128,7 +129,7 @@ function render(data, results) {
   const lines = [];
   let prev = null;
   const why = {
-    shipped: 'The simulator as it is today', body: 'People as wide as real people',
+    before: 'Before, with people 0.50 m wide', today: 'Today, with people 0.40 m wide',
     exits: 'People use the exits they really used', delay: `People wait ${ex.delay.seconds} s before moving, as filmed`,
     speed: 'People walk at a measured speed',
   };
@@ -144,19 +145,20 @@ function render(data, results) {
 
   // ── Doors ──
   const lab = data.doorFlow.lab.points;
-  const same = lab.map(([w, real]) => ({ w, real, sim: results.doorFlow.find(d => d.w === w)?.body.flow })).filter(d => d.sim);
+  const same = lab.map(([w, real]) => ({ w, real, sim: results.doorFlow.find(d => d.w === w)?.today.flow })).filter(d => d.sim);
   const ratio = mean(same.map(d => d.sim / d.real));
-  $('door-text').textContent = `Once a queue forms, the door decides how long everything takes. In a lab, 60 people passed through doors 0.8 to 1.2 m wide at ${Math.min(...lab.map(p => p[1])).toFixed(1)} to ${Math.max(...lab.map(p => p[1])).toFixed(1)} people per second for each metre of width. The simulator manages about ${Math.round(ratio * 100)}% of that, even with the real body width.`;
-  const jams = results.doorFlow.filter(d => !allOut(d.shipped)).map(d => d.w);
+  $('door-text').textContent = `Once a queue forms, the door decides how long everything takes. In a lab, 60 people passed through doors 0.8 to 1.2 m wide at ${Math.min(...lab.map(p => p[1])).toFixed(1)} to ${Math.max(...lab.map(p => p[1])).toFixed(1)} people per second for each metre of width. The simulator manages about ${Math.round(ratio * 100)}% of that, even with the corrected body width.`;
+  const jams = results.doorFlow.filter(d => !allOut(d.before)).map(d => d.w);
   $('door-shipped').textContent = jams.length
-    ? `With today's 0.50 m wide people there is no line to draw below ${results.doorFlow.map(d => d.w).find(w => w > Math.max(...jams))} m: at least one run jammed at every width up to ${Math.max(...jams)} m.`
-    : `With today's body width, every run gets through at every door width tested.`;
-  drawDoors($('door-chart'), lab, results.doorFlow.filter(d => d.body.flow !== null).map(d => [d.w, d.body.flow]));
+    ? `With the old 0.50 m wide people there is no line to draw below ${results.doorFlow.map(d => d.w).find(w => w > Math.max(...jams))} m: at least one run jammed at every width up to ${Math.max(...jams)} m.`
+    : `With the old body width, every run gets through at every door width tested.`;
+  drawDoors($('door-chart'), lab, results.doorFlow.filter(d => d.today.flow !== null).map(d => [d.w, d.today.flow]));
 
   // ── Limits ──
   const slow = small.filter(c => gap(c, 'speed') > 0), fast = small.filter(c => gap(c, 'speed') <= 0);
-  const moved = cases.filter(c => mostlyOut(c.steps.body) && mostlyOut(c.doorsMoved)).map(c => Math.abs(c.doorsMoved.mean - c.steps.body.mean));
+  const moved = cases.filter(c => mostlyOut(c.steps.today) && mostlyOut(c.doorsMoved)).map(c => Math.abs(c.doorsMoved.mean - c.steps.today.mean));
   $('limits').innerHTML = [
+    `<b>One setting was changed after seeing these results.</b> People went from 0.50 m to 0.40 m wide. The new width comes from a separate study and was not tuned to match the times, but these rooms are no longer a fully independent test of it.`,
     `<b>Some errors cancel out.</b> The simulated rooms have no rows of seats, which makes people reach the door too quickly. The simulated doors are slower than real ones, which holds them up. In the lecture theatres these pull in opposite directions, so part of the close match is luck. The classroom trials show it: ${slow.length} come out too slow and ${fast.length} too fast.`,
     `<b>Door positions are guesses.</b> The papers give room sizes and door widths, not exact positions. Moving the doors toward the corners changed the time by ${s0(mean(moved))} on average in the ${moved.length} rooms where both versions emptied, and ${s0(Math.max(...moved))} at most.`,
     `<b>The delay was measured in only two theatres,</b> ${theatres.filter(c => c.delay.basis === 'measured').map(c => `${c.name.split(' ').at(-1)} (${c.delay.seconds} s)`).join(' and ')}. The researchers assumed 18 s for the others, and so does this page.`,
@@ -167,7 +169,7 @@ function render(data, results) {
 
   // ── Table and sources ──
   const cell = s => s.finished === 0 ? '–' : allOut(s) ? Math.round(s.mean) : `${Math.round(s.mean)}<small>${s.finished}/${s.runs}</small>`;
-  $('data-table').innerHTML = `<thead><tr><th>Room</th><th>People</th><th>Exit widths (m)</th><th>Real</th>${STEPS.map(([, l]) => `<th>${l.replace('+ Real ', '+\u00a0')}</th>`).join('')}<th>Left over</th></tr></thead><tbody>`
+  $('data-table').innerHTML = `<thead><tr><th>Room</th><th>People</th><th>Exit widths (m)</th><th>Real</th>${STEPS.map(([, l]) => `<th>${l.replace('+ Real ', '+\u00a0').replace(' wide people', '')}</th>`).join('')}<th>Left over</th></tr></thead><tbody>`
     + cases.map(c => `<tr><td>${escapeHTML(c.name)}<small>${escapeHTML(c.place)}, ${c.size.join(' × ')} m</small></td><td>${c.people}</td><td>${c.exits.map(e => e.w).join(', ')}</td><td>${c.seconds}</td>${STEPS.map(([k]) => `<td>${cell(c.steps[k])}</td>`).join('')}<td>${mostlyOut(c.steps.speed) ? signed(gap(c, 'speed')) : 'jams'}</td></tr>`).join('')
     + '</tbody>';
   const uses = { spearpoint: 'All rooms except the bar', boyce: 'The bar', seyfried: 'Lab door flow', shoulders: 'Body width', poulos: 'Walking speed' };

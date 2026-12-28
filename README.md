@@ -242,7 +242,7 @@ npm run validate -- 5     # quicker check
 
 This rewrites `src/data/validation/results.json`, and the page's charts and most of its text follow from that file. **Run it after any change to how people move.**
 
-Each room is run as a drill (alarm, no hazard) first with the simulator as it is, then with its assumptions replaced one at a time by measured values: body width, use of each exit, delay before moving, and walking speed. The time left over is the simulator's own error plus whatever the papers leave out. These replacements happen only inside the comparison; the simulator itself is not changed.
+Each room is run as a drill (alarm, no hazard) first with the old 0.50 m body width, then with the simulator as it is (0.40 m, changed because of this comparison), then with its assumptions replaced one at a time by measured values: use of each exit, delay before moving, and walking speed. The time left over is the simulator's own error plus whatever the papers leave out. These replacements happen only inside the comparison; the simulator itself is not changed.
 
 ## Deployment
 
@@ -280,7 +280,7 @@ The site is fully static. On Vercel, use these settings:
   |---|---|---|
   | Navigation cell | 0.25 m | 0.5 m |
   | Clearance from obstacles | 0.3 m | 0.6 m |
-  | Body radius | 0.25 m | 0.35 m |
+  | Body radius | 0.2 m | 0.35 m |
   | Exit zone radius | 1.3 m | 2.5 m |
   | Personal space | 0.75 m | 1.4 m |
 
@@ -355,7 +355,7 @@ The timeline is sampled once per simulated second. A run with an automatic hazar
 
 - **One floor only.** Interiors are single storeys, with no stairs or lifts; exits on stair cores are treated as leading straight outside.
 - **One spreading model for all hazards.** All types spread through open space the same way; they differ in speed, reach and visuals. Smoke does not fill rooms by volume, flooding does not follow floor level, and a structural collapse does not block paths.
-- **Crowds jam at narrow doors.** People are 0.5 m wide indoors, and a few dozen of them pushing toward a door narrower than about 1.2 m can wedge there for minutes or for good. See the landing page.
+- **Doorways are too slow.** Simulated doors pass about half as many people per second as doors measured in a lab, and large crowds at a 0.74 to 0.85 m door can still jam. See the landing page.
 - **Doors are always open.** There are no closing doors or locked exits.
 - **Simple people.** Everyone follows the same rules with randomised speed and reaction time. There are no groups, staff guidance, mobility needs or exit familiarity.
 - **Simple casualty model.** It depends only on depth in the hazard zone and panic level.

@@ -15,12 +15,12 @@ const data = JSON.parse(await readFile(new URL('cases.json', dir), 'utf8'));
 const DOOR_WIDTHS = [0.8, 0.9, 1.0, 1.1, 1.2, 1.4, 1.6, 1.8, 2.1, 2.4];
 
 function work(job, seeds) {
-  const opts = { seeds, bodyRadius: data.bodyWidth.radius, walkingSpeed: data.walkingSpeed };
-  if (job.width) return { w: job.width, shipped: doorFlow(job.width, { ...opts, step: 'shipped' }), body: doorFlow(job.width, { ...opts, step: 'body' }) };
+  const opts = { seeds, oldBodyRadius: data.bodyWidth.oldRadius, walkingSpeed: data.walkingSpeed };
+  if (job.width) return { w: job.width, before: doorFlow(job.width, { ...opts, step: 'before' }), today: doorFlow(job.width, { ...opts, step: 'today' }) };
   const c = data.cases.find(x => x.id === job.id);
   const result = compareCase(c, opts);
   // Door positions are assumed, so see how much the answer moves when the doors do.
-  result.doorsMoved = compareCase(c, { ...opts, placement: 'corner', only: ['body'] }).steps.body;
+  result.doorsMoved = compareCase(c, { ...opts, placement: 'corner', only: ['today'] }).steps.today;
   return result;
 }
 
@@ -53,8 +53,8 @@ if (!isMainThread) {
 }
 
 function log(job, r) {
-  if (job.width) { console.log(`door ${job.width} m`, 'shipped', r.shipped.flow, `${r.shipped.finished}/${r.shipped.runs}`, 'body', r.body.flow, `${r.body.finished}/${r.body.runs}`); return; }
+  if (job.width) { console.log(`door ${job.width} m`, 'before', r.before.flow, `${r.before.finished}/${r.before.runs}`, 'today', r.today.flow, `${r.today.finished}/${r.today.runs}`); return; }
   const real = data.cases.find(c => c.id === job.id).seconds;
   const show = s => `${s.mean ?? '-'}s ${s.finished}/${s.runs}`;
-  console.log(job.id.padEnd(8), `real ${real}s |`, Object.entries(r.steps).map(([k, s]) => `${k} ${show(s)}`).join(' | '), '| doors moved', show(r.doorsMoved), '| exits', r.steps.body.exits.join('/'));
+  console.log(job.id.padEnd(8), `real ${real}s |`, Object.entries(r.steps).map(([k, s]) => `${k} ${show(s)}`).join(' | '), '| doors moved', show(r.doorsMoved), '| exits', r.steps.today.exits.join('/'));
 }

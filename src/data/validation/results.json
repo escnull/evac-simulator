@@ -9,7 +9,7 @@
       "id": "a1",
       "people": 246,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 0,
           "mean": null,
@@ -17,7 +17,7 @@
           "max": null,
           "leftBehind": 93.3
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 8,
           "mean": 137.7,
@@ -73,7 +73,7 @@
       "id": "a2",
       "people": 171,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 0,
           "mean": null,
@@ -81,7 +81,7 @@
           "max": null,
           "leftBehind": 63.4
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 74.3,
@@ -135,50 +135,50 @@
       "id": "c1",
       "people": 192,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 0,
           "mean": null,
           "min": null,
           "max": null,
-          "leftBehind": 81.2
+          "leftBehind": 84.2
         },
-        "body": {
+        "today": {
           "runs": 20,
-          "finished": 19,
-          "mean": 99.4,
-          "min": 70.6,
-          "max": 137.3,
-          "leftBehind": 49,
+          "finished": 20,
+          "mean": 105.2,
+          "min": 79.9,
+          "max": 153.7,
+          "leftBehind": 0,
           "exits": [
-            46.2,
-            47.5,
-            44.8,
-            51.1
+            46.3,
+            47.3,
+            47.2,
+            51.2
           ]
         },
         "exits": {
           "runs": 20,
           "finished": 20,
-          "mean": 63.5,
-          "min": 43.6,
+          "mean": 65,
+          "min": 52.8,
           "max": 79,
           "leftBehind": 0
         },
         "delay": {
           "runs": 20,
           "finished": 20,
-          "mean": 81.6,
-          "min": 67.9,
-          "max": 91.9,
+          "mean": 86.6,
+          "min": 75.2,
+          "max": 102.3,
           "leftBehind": 0
         },
         "speed": {
           "runs": 20,
           "finished": 20,
-          "mean": 95.3,
-          "min": 70.2,
-          "max": 109.3,
+          "mean": 97.1,
+          "min": 84.3,
+          "max": 106.6,
           "leftBehind": 0
         }
       },
@@ -201,7 +201,7 @@
       "id": "c2",
       "people": 186,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 0,
           "mean": null,
@@ -209,7 +209,7 @@
           "max": null,
           "leftBehind": 88.1
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 2,
           "mean": 161,
@@ -263,7 +263,7 @@
       "id": "c3",
       "people": 61,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 0,
           "mean": null,
@@ -271,7 +271,7 @@
           "max": null,
           "leftBehind": 21.9
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 45.6,
@@ -325,7 +325,7 @@
       "id": "s2",
       "people": 100,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 14,
           "mean": 78.4,
@@ -333,7 +333,7 @@
           "max": 160.7,
           "leftBehind": 31.7
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 41.2,
@@ -387,7 +387,7 @@
       "id": "s4",
       "people": 126,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 7,
           "mean": 88.7,
@@ -395,7 +395,7 @@
           "max": 161.3,
           "leftBehind": 36.9
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 50.4,
@@ -449,7 +449,7 @@
       "id": "bar",
       "people": 152,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 3,
           "mean": 174.9,
@@ -457,7 +457,7 @@
           "max": 184.6,
           "leftBehind": 90.2
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 103.9,
@@ -513,7 +513,7 @@
       "id": "lichow",
       "people": 82,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 0,
           "mean": null,
@@ -521,7 +521,7 @@
           "max": null,
           "leftBehind": 64.3
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 93.7,
@@ -581,7 +581,7 @@
       "id": "zhang",
       "people": 60,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 2,
           "mean": 128.3,
@@ -589,7 +589,7 @@
           "max": 152.3,
           "leftBehind": 44.2
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 54.6,
@@ -649,7 +649,7 @@
       "id": "e10a",
       "people": 24,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 15,
           "mean": 25.7,
@@ -657,7 +657,7 @@
           "max": 78.4,
           "leftBehind": 11
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 11.2,
@@ -712,7 +712,7 @@
       "id": "e10b",
       "people": 26,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 4,
           "mean": 138.3,
@@ -720,7 +720,7 @@
           "max": 210.5,
           "leftBehind": 15.8
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 33.6,
@@ -780,7 +780,7 @@
       "id": "e14a",
       "people": 21,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 19,
           "mean": 15.9,
@@ -788,7 +788,7 @@
           "max": 75,
           "leftBehind": 14
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 7.8,
@@ -843,7 +843,7 @@
       "id": "e14b",
       "people": 34,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 10,
           "mean": 43.6,
@@ -851,7 +851,7 @@
           "max": 87.1,
           "leftBehind": 13.2
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 18.6,
@@ -906,7 +906,7 @@
       "id": "e15",
       "people": 16,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 14,
           "mean": 42.1,
@@ -914,7 +914,7 @@
           "max": 121.4,
           "leftBehind": 10.2
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 12.3,
@@ -974,7 +974,7 @@
       "id": "e17",
       "people": 27,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 2,
           "mean": 85.2,
@@ -982,7 +982,7 @@
           "max": 95.1,
           "leftBehind": 14.4
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 35.5,
@@ -1042,7 +1042,7 @@
       "id": "c112",
       "people": 14,
       "steps": {
-        "shipped": {
+        "before": {
           "runs": 20,
           "finished": 20,
           "mean": 11.2,
@@ -1050,7 +1050,7 @@
           "max": 20.2,
           "leftBehind": 0
         },
-        "body": {
+        "today": {
           "runs": 20,
           "finished": 20,
           "mean": 8.7,
@@ -1110,12 +1110,12 @@
   "doorFlow": [
     {
       "w": 0.8,
-      "shipped": {
+      "before": {
         "flow": null,
         "finished": 0,
         "runs": 20
       },
-      "body": {
+      "today": {
         "flow": 0.82,
         "finished": 20,
         "runs": 20
@@ -1123,12 +1123,12 @@
     },
     {
       "w": 0.9,
-      "shipped": {
+      "before": {
         "flow": null,
         "finished": 0,
         "runs": 20
       },
-      "body": {
+      "today": {
         "flow": 0.98,
         "finished": 20,
         "runs": 20
@@ -1136,12 +1136,12 @@
     },
     {
       "w": 1,
-      "shipped": {
+      "before": {
         "flow": null,
         "finished": 2,
         "runs": 20
       },
-      "body": {
+      "today": {
         "flow": 1.06,
         "finished": 20,
         "runs": 20
@@ -1149,12 +1149,12 @@
     },
     {
       "w": 1.1,
-      "shipped": {
+      "before": {
         "flow": null,
         "finished": 2,
         "runs": 20
       },
-      "body": {
+      "today": {
         "flow": 1.03,
         "finished": 20,
         "runs": 20
@@ -1162,12 +1162,12 @@
     },
     {
       "w": 1.2,
-      "shipped": {
+      "before": {
         "flow": null,
         "finished": 15,
         "runs": 20
       },
-      "body": {
+      "today": {
         "flow": 1.09,
         "finished": 20,
         "runs": 20
@@ -1175,12 +1175,12 @@
     },
     {
       "w": 1.4,
-      "shipped": {
+      "before": {
         "flow": 1.03,
         "finished": 20,
         "runs": 20
       },
-      "body": {
+      "today": {
         "flow": 1.17,
         "finished": 20,
         "runs": 20
@@ -1188,12 +1188,12 @@
     },
     {
       "w": 1.6,
-      "shipped": {
+      "before": {
         "flow": 1.09,
         "finished": 20,
         "runs": 20
       },
-      "body": {
+      "today": {
         "flow": 1.16,
         "finished": 20,
         "runs": 20
@@ -1201,12 +1201,12 @@
     },
     {
       "w": 1.8,
-      "shipped": {
+      "before": {
         "flow": 1.16,
         "finished": 20,
         "runs": 20
       },
-      "body": {
+      "today": {
         "flow": 1.23,
         "finished": 20,
         "runs": 20
@@ -1214,12 +1214,12 @@
     },
     {
       "w": 2.1,
-      "shipped": {
+      "before": {
         "flow": 1.19,
         "finished": 20,
         "runs": 20
       },
-      "body": {
+      "today": {
         "flow": 1.19,
         "finished": 20,
         "runs": 20
@@ -1227,12 +1227,12 @@
     },
     {
       "w": 2.4,
-      "shipped": {
+      "before": {
         "flow": 1.28,
         "finished": 20,
         "runs": 20
       },
-      "body": {
+      "today": {
         "flow": 1.28,
         "finished": 20,
         "runs": 20

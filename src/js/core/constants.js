@@ -9,7 +9,8 @@ export const WORLD_SIZE = 60;
  *
  *   navCell        navigation grid cell size (m)
  *   navMargin      clearance kept from walls/obstacles when routing (m)
- *   agentRadius    body radius used for collisions with walls (m)
+ *   agentRadius    body radius used for collisions with walls and people (m); indoors it is
+ *                  half the measured shoulder width of 0.40 m (see src/data/validation/cases.json)
  *   exitRadius     reaching this close to an exit zone counts as evacuated (m)
  *   separation     people closer than this push apart (m)
  *   separationK    strength of that push
@@ -25,7 +26,7 @@ export const SCALES = {
     edgeMargin: 1, speedFactor: 1,
   },
   interior: {
-    navCell: 0.25, navMargin: 0.3, agentRadius: 0.25, exitRadius: 1.3,
+    navCell: 0.25, navMargin: 0.3, agentRadius: 0.2, exitRadius: 1.3,
     separation: 0.75, separationK: 0.2, densityRadius: 1.0, floorCell: 0.5,
     edgeMargin: 0.5, speedFactor: 0.75,
   },

@@ -9,8 +9,8 @@
  * To see where the time difference comes from, the simulator's assumptions are
  * replaced by the real ones, one at a time:
  *
- *   shipped   the simulator exactly as it is
- *   body      + people are as wide as real people (measured shoulder width)
+ *   before    the simulator with its old body width, 0.50 m, kept for reference
+ *   today     the simulator exactly as it is (0.40 m, changed because of this comparison)
  *   exits     + people use the exits in the numbers recorded on the day
  *   delay     + people wait as long as they really did before moving
  *   speed     + people walk at a measured adult walking speed
@@ -23,7 +23,7 @@ import { createRng } from '../src/js/sim/random.js';
 import { validateLayout } from '../src/js/sim/layoutSchema.js';
 import { FIXED_DT, SCALES } from '../src/js/core/constants.js';
 
-export const STEPS = ['shipped', 'body', 'exits', 'delay', 'speed'];
+export const STEPS = ['before', 'today', 'exits', 'delay', 'speed'];
 export const PANIC_LEVEL = 3; // the setup screen's default
 const MAX_TIME = 900;
 /** With everyone trying to leave, this long without anybody getting out counts as a jam. */
@@ -88,7 +88,7 @@ function assignExits(sim, c) {
 }
 
 /** One drill. Returns seconds from the alarm until the last person is out. */
-export function runDrill(c, { step = 'shipped', seed = 1, bodyRadius, walkingSpeed, placement } = {}) {
+export function runDrill(c, { step = 'today', seed = 1, oldBodyRadius, walkingSpeed, placement } = {}) {
   const level = STEPS.indexOf(step);
   const sim = createSimulation({
     preset: caseLayout(c, placement), hazardType: 'fire', agentCount: headCount(c),
@@ -98,7 +98,7 @@ export function runDrill(c, { step = 'shipped', seed = 1, bodyRadius, walkingSpe
   clearHazard(sim); // the alarm stays on, the hazard is gone: a drill
 
   const extra = createRng(seed + 1e6); // separate stream, so starting positions don't change between steps
-  if (level >= 1) sim.world.scale = { ...sim.world.scale, agentRadius: bodyRadius };
+  if (step === 'before') sim.world.scale = { ...sim.world.scale, agentRadius: oldBodyRadius };
   if (level >= 2 && c.exits.length > 1) assignExits(sim, c);
   if (level >= 3 && c.delay) {
     const order = sim.alertEndsAt - sim.time;
@@ -146,14 +146,14 @@ function applies(step, c) {
   return true;
 }
 
-export function compareCase(c, { seeds, bodyRadius, walkingSpeed, placement, only = STEPS }) {
+export function compareCase(c, { seeds, oldBodyRadius, walkingSpeed, placement, only = STEPS }) {
   const steps = {};
   let previous = null;
   for (const step of only) {
     if (previous && !applies(step, c)) { steps[step] = { ...steps[previous], same: true }; continue; }
-    const runs = seeds.map(seed => runDrill(c, { step, seed, bodyRadius, walkingSpeed, placement }));
+    const runs = seeds.map(seed => runDrill(c, { step, seed, oldBodyRadius, walkingSpeed, placement }));
     steps[step] = summarize(runs);
-    if (step === 'body') steps[step].exits = c.exits.map((_, i) => r1(mean(runs.map(r => r.exits[i]))));
+    if (step === 'today') steps[step].exits = c.exits.map((_, i) => r1(mean(runs.map(r => r.exits[i]))));
     previous = step;
   }
   return { id: c.id, people: headCount(c), steps };

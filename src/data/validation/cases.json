@@ -38,7 +38,7 @@
   },
   "bodyWidth": {
     "note": "Mean shoulder width of 129 students (90 women 0.3795 m, 39 men 0.4534 m): 0.40 m",
-    "radius": 0.2, "source": "shoulders"
+    "radius": 0.2, "oldRadius": 0.25, "source": "shoulders"
   },
   "groups": {
     "unannounced": "Unannounced evacuations",
