@@ -104,7 +104,7 @@
             <input type="range" id="sl-panic" min="1" max="5" value="3" step="1">
           </div>
           <div class="field">
-            <label class="field-label" for="sl-exits">Exits <output id="lbl-exits">3</output></label>
+            <label class="field-label" for="sl-exits">Exits in use <output id="lbl-exits">3</output></label>
             <input type="range" id="sl-exits" min="1" max="6" value="3" step="1">
           </div>
           <div class="field">
@@ -117,6 +117,40 @@
             </label>
             <input type="text" inputmode="numeric" id="inp-seed" class="text-input" autocomplete="off" spellcheck="false" aria-describedby="seed-help">
             <div class="field-help" id="seed-help">Same seed and settings give the same run.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="lbl-people">
+        <h2 class="card-title" id="lbl-people"><span class="step">4</span>People and alarm</h2>
+        <div class="config-grid">
+          <div class="field">
+            <label class="field-label" for="sl-mobility">Reduced mobility <output><span id="lbl-mobility">10</span>%</output></label>
+            <input type="range" id="sl-mobility" min="0" max="50" value="10" step="5" aria-describedby="mobility-help">
+            <div class="field-help" id="mobility-help">Walking aids, wheelchairs, and people who need help to leave.</div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sl-unheard">Don't hear the alarm <output><span id="lbl-unheard">5</span>%</output></label>
+            <input type="range" id="sl-unheard" min="0" max="50" value="5" step="5" aria-describedby="unheard-help">
+            <div class="field-help" id="unheard-help">They stay until they see others leaving or the hazard.</div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sl-sceptical">Assume a false alarm <output><span id="lbl-sceptical">10</span>%</output></label>
+            <input type="range" id="sl-sceptical" min="0" max="50" value="10" step="5" aria-describedby="sceptical-help">
+            <div class="field-help" id="sceptical-help">They need to see more people leaving before they go.</div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sl-closed">Closed exits <output><span id="lbl-closed">0</span></output></label>
+            <input type="range" id="sl-closed" min="0" max="4" value="0" step="1" aria-describedby="closed-help">
+            <div class="field-help" id="closed-help">Nobody knows until they get near one. One exit always stays open.</div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sel-response">Response time</label>
+            <select id="sel-response" class="select" aria-describedby="response-help">
+              <option value="observed">Realistic for the building</option>
+              <option value="quick">Quick</option>
+            </select>
+            <div class="field-help" id="response-help"></div>
           </div>
         </div>
       </section>
@@ -137,6 +171,8 @@
         <div class="progress" role="progressbar" aria-label="Evacuated" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="evac-progress"><div class="progress-fill" id="evac-bar"></div></div>
         <dl class="stats">
           <div><dt><i class="dot" style="--c:var(--agent-idle)"></i>Waiting</dt><dd id="s-waiting">0</dd></div>
+          <div><dt><i class="dot" style="--c:var(--agent-staying)"></i>Missed or ignored alarm</dt><dd id="s-staying">0</dd></div>
+          <div><dt><i class="dot" style="--c:var(--agent-help)"></i>Need help</dt><dd id="s-help">0</dd></div>
           <div><dt><i class="dot" style="--c:var(--agent-moving)"></i>Moving</dt><dd id="s-moving">0</dd></div>
           <div><dt><i class="dot" style="--c:var(--success)"></i>Evacuated</dt><dd id="s-evac">0</dd></div>
           <div><dt><i class="dot" style="--c:var(--agent-danger)"></i>In danger</dt><dd id="s-danger">0</dd></div>
@@ -156,6 +192,16 @@
         </dl>
       </section>
 
+      <section class="panel" id="response-panel">
+        <h3 class="panel-title">Response time <span class="panel-badge" id="rt-count">0 responded</span></h3>
+        <dl class="stats">
+          <div><dt>Average</dt><dd id="rt-mean">—</dd></div>
+          <div><dt>Half of them within</dt><dd id="rt-median">—</dd></div>
+          <div><dt>90% of them within</dt><dd id="rt-p90">—</dd></div>
+        </dl>
+        <p class="panel-note">People who have responded so far, from the alarm to starting to leave.</p>
+      </section>
+
       <section class="panel">
         <h3 class="panel-title">Display</h3>
         <div class="form-row">
@@ -164,6 +210,7 @@
             <option value="state">State</option>
             <option value="density">Local density</option>
             <option value="speed">Speed</option>
+            <option value="mobility">Mobility</option>
           </select>
         </div>
         <div class="form-row">
@@ -221,6 +268,7 @@
         <button class="pb-btn" id="btn-faster" type="button" data-icon="plus" title="Faster (+)" aria-label="Faster"></button>
         <span class="pb-sep"></span>
         <button class="pb-btn pb-danger" id="btn-hazard" type="button" title="Trigger / clear hazard (H)">Trigger hazard</button>
+        <button class="pb-btn" id="btn-sound" type="button" title="Alarm sound on / off (M)" aria-label="Alarm sound"></button>
         <span class="pb-sep"></span>
         <button class="pb-btn" id="btn-view-3d" type="button" data-icon="view3d" title="Perspective view" aria-label="Perspective view"></button>
         <button class="pb-btn" id="btn-view-top" type="button" data-icon="top" title="Top view" aria-label="Top view"></button>
@@ -234,9 +282,17 @@
           <div class="result-grid">
             <div><div class="result-n" id="comp-safe">0</div><div class="result-l">Evacuated</div></div>
             <div><div class="result-n" id="comp-cas">0</div><div class="result-l">Casualties</div></div>
+            <div><div class="result-n" id="comp-left">0</div><div class="result-l">Still inside</div></div>
             <div><div class="result-n" id="comp-time">0:00</div><div class="result-l">Total time</div></div>
             <div><div class="result-n" id="comp-peak">0.0</div><div class="result-l">Peak p/m²</div></div>
+            <div><div class="result-n" id="comp-response">—</div><div class="result-l">Avg response</div></div>
           </div>
+          <div class="split" id="comp-split">
+            <div class="split-title">Average person who got out</div>
+            <div class="split-bar" aria-hidden="true"><i id="split-response"></i><i id="split-travel"></i></div>
+            <div class="split-labels"><span id="split-response-label"></span><span id="split-travel-label"></span></div>
+          </div>
+          <p class="modal-note" id="comp-note"></p>
           <div class="modal-actions">
             <button class="btn btn-ghost" id="btn-export" type="button" data-icon="download">Export JSON</button>
             <button class="btn btn-ghost" id="btn-replay" type="button" data-icon="replay">Replay seed</button>

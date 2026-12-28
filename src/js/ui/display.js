@@ -69,10 +69,16 @@ export function renderLegend() {
   if (display.colorBy === 'state') {
     parts.push(`<div class="legend-group legend-list">
       <div class="legend-item"><i class="legend-swatch" style="background:var(--agent-idle)"></i>Waiting</div>
+      <div class="legend-item"><i class="legend-swatch" style="background:var(--agent-staying)"></i>Ignoring or missed alarm</div>
+      <div class="legend-item"><i class="legend-swatch" style="background:var(--agent-help)"></i>Needs help to leave</div>
       <div class="legend-item"><i class="legend-swatch" style="background:var(--agent-moving)"></i>Evacuating</div>
       <div class="legend-item"><i class="legend-swatch" style="background:var(--agent-danger)"></i>In hazard zone</div>
       <div class="legend-item"><i class="legend-swatch" style="background:var(--agent-casualty)"></i>Casualty</div>
     </div>`);
+  } else if (display.colorBy === 'mobility') {
+    const names = { none: 'No impairment', walking: 'Walks slowly or with an aid', chair: 'Wheelchair user', assisted: 'Needs assistance' };
+    parts.push(`<div class="legend-group legend-list">${Object.entries(names).map(([k, n]) =>
+      `<div class="legend-item"><i class="legend-swatch" style="background:var(--mobility-${k})"></i>${n}</div>`).join('')}</div>`);
   } else if (display.colorBy === 'density') {
     parts.push(scale('People: local density (p/m²)', '0', `${AGENT_SCALES.density.max[kind]}+`));
   } else {

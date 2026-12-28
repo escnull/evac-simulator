@@ -4,6 +4,7 @@
  * sliders, seed and launch.
  */
 import { LAYOUTS, LAYOUT_KINDS, IMPORTED_LAYOUTS, allLayouts } from '../config/layouts/index.js';
+import { RESPONSE_TIMES, DEFAULT_OCCUPANCY, meanResponseTime } from '../config/occupants.js';
 import { HAZARD_TYPES } from '../config/hazardTypes.js';
 import { drawPreview } from '../render/preview.js';
 import { randomSeed, parseSeed } from '../sim/random.js';
@@ -20,6 +21,11 @@ export const setup = {
   panicLevel: 3,
   exitCount: 3,
   hazardDelay: 0,
+  mobilityPct: 10,
+  unheardPct: 5,
+  scepticalPct: 10,
+  closedExits: 0,
+  responseModel: 'observed',
 };
 
 let activeTab = 'interior';
@@ -52,10 +58,21 @@ function refreshSummary() {
   const p = setup.preset;
   if (!p) { el.textContent = 'Choose or import a layout to run.'; return; }
   const exits = Math.min(setup.exitCount, p.exits.length);
+  const closed = Math.min(setup.closedExits, exits - 1);
   const delay = setup.hazardDelay > 0 ? `auto-hazard after ${setup.hazardDelay} s` : 'manual hazard trigger';
   el.innerHTML = `<strong>${escapeHTML(p.name)}</strong> · ${HAZARD_TYPES[setup.hazardType].label} · ` +
-    `${setup.agentCount} occupants · panic ${setup.panicLevel} · ${exits} of ${p.exits.length} exits open · ${delay}`;
+    `${setup.agentCount} occupants · panic ${setup.panicLevel} · ${exits} of ${p.exits.length} exits in use` +
+    `${closed > 0 ? `, ${closed} of them closed` : ''} · ${delay}`;
+  refreshResponseHelp();
   $('launch-btn').disabled = false;
+}
+
+/** Explain the chosen response time for the selected building type. */
+function refreshResponseHelp() {
+  const kind = Object.hasOwn(RESPONSE_TIMES, setup.preset.occupancy) ? setup.preset.occupancy : DEFAULT_OCCUPANCY;
+  $('response-help').textContent = setup.responseModel === 'observed'
+    ? `Average ${Math.round(meanResponseTime(kind))} s, from published drills in ${RESPONSE_TIMES[kind].label}.`
+    : 'Everyone who responds sets off within about 3 s of the alarm.';
 }
 
 /**
@@ -233,6 +250,13 @@ export function initSetupScreen(onLaunch) {
   hookSlider('sl-panic',  'lbl-panic',  'panicLevel');
   hookSlider('sl-exits',  'lbl-exits',  'exitCount');
   hookSlider('sl-delay',  'lbl-delay',  'hazardDelay');
+
+  hookSlider('sl-mobility', 'lbl-mobility', 'mobilityPct');
+  hookSlider('sl-unheard', 'lbl-unheard', 'unheardPct');
+  hookSlider('sl-sceptical', 'lbl-sceptical', 'scepticalPct');
+  hookSlider('sl-closed', 'lbl-closed', 'closedExits');
+  $('sel-response').value = setup.responseModel;
+  $('sel-response').addEventListener('change', e => { setup.responseModel = e.target.value; refreshSummary(); });
 
   setSeed(randomSeed());
   $('btn-new-seed').addEventListener('click', () => setSeed(randomSeed()));

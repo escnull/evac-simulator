@@ -4,17 +4,19 @@
  *   Space  pause / play        H  trigger / clear hazard
  *   + / −  speed up / down     R  replay (same seed)
  *   V      perspective / top   T  switch theme
+ *   M      alarm sound on / off
  *   Esc    close results, then back to setup
  */
 import { $ } from '../utils/dom.js';
 
 /**
- * @param actions  { togglePlay, toggleHazard, faster, slower, replay, newRun, setup,
+ * @param actions  { togglePlay, toggleHazard, toggleSound, faster, slower, replay, newRun, setup,
  *                   exportRun, toggleTheme, setView, closeResults, resultsOpen, isActive }
  */
 export function initControls(actions) {
   $('btn-play').addEventListener('click', actions.togglePlay);
   $('btn-hazard').addEventListener('click', actions.toggleHazard);
+  $('btn-sound').addEventListener('click', actions.toggleSound);
   $('btn-faster').addEventListener('click', actions.faster);
   $('btn-slower').addEventListener('click', actions.slower);
   $('btn-reset').addEventListener('click', actions.replay);
@@ -59,6 +61,7 @@ export function initControls(actions) {
       case '-': case '_': actions.slower(); break;
       case 'r': case 'R': actions.replay(); break;
       case 't': case 'T': actions.toggleTheme(); break;
+      case 'm': case 'M': actions.toggleSound(); break;
       case 'v': case 'V': actions.setView('toggle'); break;
       case 'Escape':
         if (actions.resultsOpen()) actions.closeResults();

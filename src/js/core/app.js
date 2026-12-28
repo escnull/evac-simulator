@@ -19,6 +19,7 @@ import { updateHUD, resetHUD, setScenarioInfo, showCompletion, hideCompletion, s
 import { display, initDisplayOptions, updateLegendScale, setLegendKind } from '../ui/display.js';
 import { log, clearLog } from '../ui/log.js';
 import { currentTheme, onThemeChange, toggleTheme } from '../ui/theme.js';
+import { unlockAlarm, updateAlarm, toggleSound, isSoundOn } from '../ui/alarm.js';
 import { downloadJSON } from '../utils/download.js';
 import { $ } from '../utils/dom.js';
 
@@ -42,6 +43,7 @@ const app = {
 /** Start a run from the setup screen. `seed` defaults to the seed field. */
 export function launch(seed = getSeed()) {
   stop();
+  unlockAlarm();
   showSetupScreen(false); // the viewport must be visible before it can size itself
   if (!app.viewport) app.viewport = createViewport($('canvas-container'));
   app.viewport.resize();
@@ -78,6 +80,7 @@ export function launch(seed = getSeed()) {
 function stop() {
   app.active = false;
   cancelAnimationFrame(app.frame);
+  updateAlarm(false);
   if (app.view) { app.view.dispose(); app.view = null; }
 }
 
@@ -107,7 +110,8 @@ function tick(now) {
   flushEvents();
   app.view.update(app.realTime, app.fxTime);
   updateLegendScale(app.view.heatmapMax);
-  updateHUD(sim, app);
+  updateHUD(sim, { ...app, soundOn: isSoundOn() });
+  updateAlarm(app.running && sim.alarmStartedAt !== null && !sim.complete);
   if (display.minimap) drawMinimap($('minimap'), sim, currentTheme(), app.view.hazardCanvas);
   app.viewport.render(app.view.scene);
 
@@ -137,6 +141,7 @@ export const actions = {
     else triggerHazard(app.sim);
     flushEvents();
   },
+  toggleSound() { unlockAlarm(); toggleSound(); },
   faster: () => changeSpeed(+SPEED_STEP),
   slower: () => changeSpeed(-SPEED_STEP),
   /** Restart with the same seed and settings (identical starting state). */
