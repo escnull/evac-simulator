@@ -99,7 +99,9 @@ EVAC SIM is for exploring how a building's layout, its open exits and the type o
 
 ```
 evac-simulator/
-├── index.html                   # Page markup; loads CSS, Three.js and src/js/main.js
+├── index.html                   # Landing page, with a live run behind the opening
+├── simulator.html               # Simulator markup; loads CSS, Three.js and src/js/main.js
+├── favicon.svg                  # Site icon (favicon.ico and apple-touch-icon.png are made from it)
 ├── docs/
 │   ├── LAYOUT_FORMAT.md         # The floor-plan file format, field by field
 │   └── layout.schema.json       # The same format as a JSON Schema (for other tools)
@@ -108,10 +110,12 @@ evac-simulator/
 │   │   └── layouts/             # Built-in layouts as JSON files + index.json listing them
 │   ├── styles/
 │   │   ├── base.css             # Reset, dark/light theme variables, shared elements
+│   │   ├── landing.css          # Landing page
 │   │   ├── setup.css            # App bar and scenario setup screen
 │   │   └── hud.css              # Workspace: sidebar, viewport overlays, playback bar, status bar
 │   └── js/
-│       ├── main.js              # Entry point
+│       ├── main.js              # Simulator entry point
+│       ├── landing.js           # Landing page: the live run behind the words
 │       ├── config/
 │       │   ├── layouts/
 │       │   │   └── index.js     # Loads the JSON layouts; built-in and imported lists
@@ -189,6 +193,8 @@ There is no build step. Edit any file under `src/` and refresh the browser.
 
 ### Using the simulator
 
+Click **Open the simulator** on the landing page, or go straight to http://localhost:3000/simulator.html.
+
 1. Choose a layout, a hazard, the parameters and, optionally, a seed. Click **Launch Simulation**.
 2. Press **Trigger Hazard** (or **H**), or set a hazard delay so it starts on its own.
 3. Orbit and zoom the camera. Use the control bar or the keyboard shortcuts to pause, change speed, clear the hazard, replay, or switch theme.
@@ -228,7 +234,7 @@ The site is fully static. On Vercel, use these settings:
 - **Build command:** none
 - **Output directory:** the repository root
 
-`index.html` stays at the root and all asset paths are relative. `package.json` has no dependencies and no `build` script, so Vercel serves the files as they are.
+`index.html` and `simulator.html` stay at the root and all asset paths are relative. `package.json` has no dependencies and no `build` script, so Vercel serves the files as they are.
 
 ## How the simulation works
 

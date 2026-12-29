@@ -1,7 +1,7 @@
 /**
  * EVAC SIM entry point.
  *
- * Three.js (r128) is loaded from a CDN as a classic <script> in index.html and
+ * Three.js (r128) is loaded from a CDN as a classic <script> in simulator.html and
  * is available to the rendering modules as the global `THREE`.
  *
  * Start-up order: load the built-in layouts (JSON), restore imported floor

@@ -1,6 +1,6 @@
 /**
  * Light / dark theme. The choice is saved in localStorage; with no saved
- * choice the system preference is used. index.html applies it before first
+ * choice the system preference is used. Each page applies it before first
  * paint, this module handles toggling and notifies listeners (e.g. the 3D view).
  */
 import { THEMES } from '../config/themes.js';

@@ -1,0 +1,37 @@
+/* Landing page: what EVAC SIM does, with a live run behind the opening */
+
+[data-theme="light"] { --sky: #eef0f3; }
+[data-theme="dark"]  { --sky: #14171c; }
+
+.landing { height: auto; overflow: hidden auto; background: var(--surface); font-size: 17px; line-height: 1.55; }
+.landing .btn { text-decoration: none; }
+.landing .btn-lg { height: 48px; padding: 0 24px; font-size: 16px; }
+.wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding-left: clamp(18px, 4vw, 40px); padding-right: clamp(18px, 4vw, 40px); }
+
+/* ── Opening: live run behind the words ──────────────────────── */
+.hero { position: relative; display: flex; flex-direction: column; min-height: 100svh; background: var(--sky); isolation: isolate; }
+.stage { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.stage.on { opacity: 1; }
+.stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--sky) 12%, transparent 58%); }
+.top { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; }
+.brand svg { color: var(--accent); }
+.top .icon-btn { width: 44px; height: 44px; }
+.pitch { margin-block: auto; padding-block: 40px; }
+.pitch h1 { font-size: clamp(38px, 5.4vw, 72px); line-height: 1.02; letter-spacing: -0.04em; max-width: 11.5ch; text-wrap: balance; }
+.pitch p { margin: 22px 0 28px; max-width: 38ch; font-size: 19px; }
+.readout { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding-bottom: 22px; font-size: 15px; }
+.readout[hidden] { display: none; }
+.readout strong { margin-right: 10px; }
+.readout span { font-variant-numeric: tabular-nums; }
+.readout .btn { height: 44px; min-width: 84px; justify-content: center; }
+
+@media (max-width: 860px) {
+  .stage { top: 44%; }
+  .stage::after { background: linear-gradient(180deg, var(--sky), transparent 24%); }
+  .pitch { margin-block: 0 auto; padding-block: 28px 0; }
+  .pitch h1 { font-size: clamp(36px, 9.6vw, 56px); }
+  .pitch p { font-size: 17px; margin: 16px 0 20px; }
+  .readout { justify-content: space-between; margin-top: 260px; }
+  .readout strong { display: block; }
+}
