@@ -101,6 +101,7 @@ EVAC SIM is for exploring how a building's layout, its open exits and the type o
 evac-simulator/
 ├── index.html                   # Landing page, with a live run behind the opening
 ├── simulator.html               # Simulator markup; loads CSS, Three.js and src/js/main.js
+├── favicon.svg                  # Site icon (favicon.ico and apple-touch-icon.png are made from it)
 ├── docs/
 │   ├── LAYOUT_FORMAT.md         # The floor-plan file format, field by field
 │   └── layout.schema.json       # The same format as a JSON Schema (for other tools)
