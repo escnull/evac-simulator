@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="EVAC SIM compared with real, timed evacuations: how close it gets, and where the time difference comes from.">
+<title>EVAC SIM: see where a building jams</title>
+<meta name="description" content="EVAC SIM is a free evacuation simulator that runs in your browser. Watch a building empty in 3D and see where people get stuck.">
 <meta name="color-scheme" content="light dark">
-<title>EVAC SIM: how close is it to a real evacuation?</title>
 <script>
   // Apply the saved (or system) theme before first paint to avoid a flash.
   (function () {
@@ -17,71 +17,33 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="src/styles/base.css">
 <link rel="stylesheet" href="src/styles/landing.css">
 </head>
 <body class="landing">
-<header class="top">
-  <a class="brand" href="./">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor"/><path d="M7 16.5V7.5h7M7 12h5.5M7 16.5h7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M16 12.5l2.5 2.5-2.5 2.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>EVAC SIM</span>
-  </a>
-  <button class="icon-btn" id="theme-toggle" type="button" data-icon="theme" aria-label="Switch colour theme"></button>
-  <a class="btn btn-primary" href="simulator.html">Open the simulator</a>
-</header>
 
-<main>
-  <section class="intro">
-    <h1>How close is EVAC SIM to a real evacuation?</h1>
-    <p class="lead" id="verdict">Loading the comparison…</p>
-  </section>
-
-  <section aria-labelledby="h-gap">
-    <h2 id="h-gap">Real time against simulated time</h2>
-    <p>Each row is a real evacuation of one room that researchers timed. The same room, doors and number of people were rebuilt here and run through the simulator. The first two buttons show the simulator before and after one fix that came out of this comparison. The rest swap its assumptions for what was measured, one at a time.</p>
-    <div class="steps" id="steps" role="group" aria-label="Which assumptions are replaced"></div>
-    <p class="step-note" id="step-note" aria-live="polite"></p>
-    <div class="legend"><span><i class="key real"></i>Real</span><span><i class="key sim"></i>Simulated, average</span><span><i class="key range"></i>Fastest to slowest run</span></div>
-    <div class="gap-chart" id="gap-chart"></div>
-  </section>
-
-  <section aria-labelledby="h-why">
-    <h2 id="h-why">Where the difference comes from</h2>
-    <p id="why-intro"></p>
-    <ol class="ledger" id="ledger"></ol>
-    <p>The order matters a little: the same change can be worth more or less depending on what was changed before it.</p>
-  </section>
-
-  <section aria-labelledby="h-door">
-    <h2 id="h-door">The weak point is the doorway</h2>
-    <p id="door-text"></p>
-    <div class="legend"><span><i class="key real"></i>Real people in a lab</span><span><i class="key sim"></i>Simulated today</span></div>
-    <figure class="door-chart" id="door-chart"></figure>
-    <p id="door-shipped"></p>
-  </section>
-
-  <section aria-labelledby="h-limits">
-    <h2 id="h-limits">What this does not prove</h2>
-    <ul class="limits" id="limits"></ul>
-  </section>
-
-  <section aria-labelledby="h-data">
-    <h2 id="h-data">Every number, with its source</h2>
-    <p>Times are in seconds for the last person to get out. Each step keeps the changes before it. A dash means no run finished, and a fraction shows how many did.</p>
-    <div class="table-wrap"><table id="data-table"></table></div>
-    <ul class="sources" id="sources"></ul>
-    <p class="muted" id="provenance"></p>
-  </section>
-
-  <section class="end">
-    <h2>Try it yourself</h2>
-    <p>Pick a building, a hazard and a crowd, and watch the evacuation in 3D.</p>
+<main class="hero" id="hero">
+  <div class="stage" id="stage" aria-hidden="true"></div>
+  <header class="top wrap">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor"/><path d="M7 16.5V7.5h7M7 12h5.5M7 16.5h7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M16 12.5l2.5 2.5-2.5 2.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>EVAC SIM</span>
+    </a>
+    <button class="icon-btn" id="theme-toggle" type="button" data-icon="theme" aria-label="Switch colour theme"></button>
+  </header>
+  <div class="pitch wrap">
+    <h1>See where a building jams before people have to run</h1>
+    <p>EVAC SIM fills a floor plan with people, sounds the alarm and shows how they get out. It’s free and runs in your browser.</p>
     <a class="btn btn-primary btn-lg" href="simulator.html">Open the simulator</a>
-  </section>
+  </div>
+  <div class="readout wrap" id="readout" hidden>
+    <p><strong id="r-place"></strong><span id="r-status"></span></p>
+    <button class="btn" id="demo-toggle" type="button">Pause</button>
+  </div>
 </main>
-<div class="tip" id="tip" role="status" hidden></div>
-<noscript><p class="noscript">This page needs JavaScript to show the comparison.</p></noscript>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script type="module" src="src/js/landing.js"></script>
 </body>
 </html>

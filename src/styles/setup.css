@@ -32,8 +32,6 @@
 }
 .appbar-scenario strong { color: var(--text); font-weight: 600; }
 .appbar-actions { display: flex; align-items: center; gap: 6px; }
-.accuracy-link { color: inherit; text-decoration: none; }
-.app[data-screen="sim"] .accuracy-link { display: none; }
 .sidebar-toggle { display: none; }
 .app[data-screen="setup"] .hud-only { display: none; }
 

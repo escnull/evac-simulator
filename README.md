@@ -14,7 +14,6 @@ EVAC SIM is a **rule-based, deterministic simulation** with a real-time 3D view.
 - [Project structure](#project-structure)
 - [Getting started](#getting-started)
 - [Testing](#testing)
-- [Comparison with real evacuations](#comparison-with-real-evacuations)
 - [Deployment](#deployment)
 - [How the simulation works](#how-the-simulation-works)
 - [Exported results](#exported-results)
@@ -100,14 +99,13 @@ EVAC SIM is for exploring how a building's layout, its open exits and the type o
 
 ```
 evac-simulator/
-├── index.html                   # Landing page: comparison with real evacuations
+├── index.html                   # Landing page, with a live run behind the opening
 ├── simulator.html               # Simulator markup; loads CSS, Three.js and src/js/main.js
 ├── docs/
 │   ├── LAYOUT_FORMAT.md         # The floor-plan file format, field by field
 │   └── layout.schema.json       # The same format as a JSON Schema (for other tools)
 ├── src/
 │   ├── data/
-│   │   ├── validation/          # Real evacuations (cases.json) and simulated results (results.json)
 │   │   └── layouts/             # Built-in layouts as JSON files + index.json listing them
 │   ├── styles/
 │   │   ├── base.css             # Reset, dark/light theme variables, shared elements
@@ -116,7 +114,7 @@ evac-simulator/
 │   │   └── hud.css              # Workspace: sidebar, viewport overlays, playback bar, status bar
 │   └── js/
 │       ├── main.js              # Simulator entry point
-│       ├── landing.js           # Landing page: charts and text from the validation data
+│       ├── landing.js           # Landing page: the live run behind the words
 │       ├── config/
 │       │   ├── layouts/
 │       │   │   └── index.js     # Loads the JSON layouts; built-in and imported lists
@@ -157,11 +155,7 @@ evac-simulator/
 │       │   ├── log.js           # Event log
 │       │   └── theme.js         # Light/dark theme switching
 │       └── utils/               # Colour scale, DOM, formatting, storage and download helpers
-├── validation/
-│   ├── compare.js               # Rebuilds a real room and runs it as a drill
-│   └── run.js                   # npm run validate: reruns everything, writes results.json
 ├── test/
-│   ├── validation.test.js       # Tests for the comparison
 │   ├── simulation.test.js       # Headless tests for the simulation core
 │   └── layouts.test.js          # Layout files, validation messages, import/export
 ├── package.json                 # Dev server and test scripts (no dependencies)
@@ -183,7 +177,7 @@ evac-simulator/
   - **Python 3**, or
   - the VS Code **Live Server** extension.
 
-> **Why a server?** The app uses native ES modules. Browsers block module imports from `file://` URLs, so opening a page by double-clicking won't work. Serve the folder over `http://localhost` instead.
+> **Why a server?** The app uses native ES modules. Browsers block module imports from `file://` URLs, so opening `index.html` by double-clicking won't work. Serve the folder over `http://localhost` instead.
 
 ### Run locally
 
@@ -198,7 +192,7 @@ There is no build step. Edit any file under `src/` and refresh the browser.
 
 ### Using the simulator
 
-Open **http://localhost:3000/simulator.html**, or click **Open the simulator** on the landing page.
+Click **Open the simulator** on the landing page, or go straight to http://localhost:3000/simulator.html.
 
 1. Choose a layout, a hazard, the parameters and, optionally, a seed. Click **Launch Simulation**.
 2. Press **Trigger Hazard** (or **H**), or set a hazard delay so it starts on its own.
@@ -230,19 +224,6 @@ This runs the headless test suite in `test/` with Node's built-in runner. The su
 - that people never end a step inside a wall, furniture or building
 - the density measures
 - the exported summary
-
-## Comparison with real evacuations
-
-The landing page compares the simulator with 17 published, timed evacuations of single rooms. `src/data/validation/cases.json` holds the real measurements and their sources.
-
-```bash
-npm run validate          # 20 runs per room and step; takes several minutes
-npm run validate -- 5     # quicker check
-```
-
-This rewrites `src/data/validation/results.json`, and the page's charts and most of its text follow from that file. **Run it after any change to how people move.**
-
-Each room is run as a drill (alarm, no hazard) first with the old 0.50 m body width, then with the simulator as it is (0.40 m, changed because of this comparison), then with its assumptions replaced one at a time by measured values: use of each exit, delay before moving, and walking speed. The time left over is the simulator's own error plus whatever the papers leave out. These replacements happen only inside the comparison; the simulator itself is not changed.
 
 ## Deployment
 
@@ -280,7 +261,7 @@ The site is fully static. On Vercel, use these settings:
   |---|---|---|
   | Navigation cell | 0.25 m | 0.5 m |
   | Clearance from obstacles | 0.3 m | 0.6 m |
-  | Body radius | 0.2 m | 0.35 m |
+  | Body radius | 0.25 m | 0.35 m |
   | Exit zone radius | 1.3 m | 2.5 m |
   | Personal space | 0.75 m | 1.4 m |
 
@@ -355,7 +336,6 @@ The timeline is sampled once per simulated second. A run with an automatic hazar
 
 - **One floor only.** Interiors are single storeys, with no stairs or lifts; exits on stair cores are treated as leading straight outside.
 - **One spreading model for all hazards.** All types spread through open space the same way; they differ in speed, reach and visuals. Smoke does not fill rooms by volume, flooding does not follow floor level, and a structural collapse does not block paths.
-- **Doorways are too slow.** Simulated doors pass about half as many people per second as doors measured in a lab, and large crowds at a 0.74 to 0.85 m door can still jam. See the landing page.
 - **Doors are always open.** There are no closing doors or locked exits.
 - **Simple people.** Everyone follows the same rules with randomised speed and reaction time. There are no groups, staff guidance, mobility needs or exit familiarity.
 - **Simple casualty model.** It depends only on depth in the hazard zone and panic level.
